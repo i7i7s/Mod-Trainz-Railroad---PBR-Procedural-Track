@@ -1,0 +1,25 @@
+# Default line endings
+* text=auto
+
+# Source code and docs
+*.py text eol=lf
+*.gs text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.svg text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.fbx binary
+*.blend binary
+
+# Git LFS tracking for large binaries (run `git lfs install` before first commit)
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.fbx filter=lfs diff=lfs merge=lfs -text
+source/texture_sources/* filter=lfs diff=lfs merge=lfs -text
+import/**/*.png filter=lfs diff=lfs merge=lfs -text

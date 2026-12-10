@@ -1,0 +1,80 @@
+KETERBATASAN DAN HAL YANG BELUM SELESAI
+=======================================
+1. KUID: user ID 821653, Content ID 252525226..252525232, versi KUID2 1. KUID contoh dari pengguna
+   (<kuid2:821653:2525252262:1>) tidak dipakai karena Content ID-nya melebihi batas wiki N3V
+   (1..2147483648). Jika salah satu ID ini sudah dipakai aset lain milik Anda, CM akan menolaknya. Jalankan
+   set_kuid.py dengan asset_id_awal lain.
+2. Belum diuji di Trainz. Impor CM, commit, Surveyor, junction kiri/kanan, perpindahan lidah, frog/check
+   rail, dan transisi LOD belum diuji di game. Yang sudah diuji: struktur file/config, FBX, PNG, dan geometri
+   di Blender.
+3. Nama file .kin. Config merujuk "<nama fbx>_scene.kin" (take "Scene" dari exporter FBX Blender, sesuai
+   wiki "HowTo/Export Blender FBX Animation"). File .kin baru dibuat CM saat commit pertama. Jika log CM
+   memakai nama lain, sesuaikan tag 'anim' di config RailLeft/RailRight lalu commit ulang.
+4. Profil rel R54 adalah PENDEKATAN VISUAL (tinggi 159, kepala 70, kaki 140, badan 16 mm). Tidak ada gambar
+   teknik resmi R54 PT KAI yang tersedia dan dapat diverifikasi. Kemiringan rel 1:40 tidak dimodelkan.
+5. check-gauge 1.033 m mengikuti PM 60/2012 butir 3.1.2.8 b.5-b.6: celah rel lantak-rel paksa di ujung
+   jarum 34 mm (1067 - 34 = 1033), dan jarak jarum-rel paksa wesel R54 lebar 1067 harus 1031-1043 mm.
+   Nilai untuk wesel R50/R42 tidak dibedakan; satu nilai dipakai untuk semua varian track.
+6. Panjang komponen wesel adalah parameter visual: lidah 5,0 m (taper 2,5 m = 50%), check rail body 3,0 m,
+   wing rail body 1,6 m, lebar ujung lidah 4 mm. Trainz menyesuaikan/menekuk komponen sesuai sudut junction.
+7. Bantalan wesel (sleeper_single) adalah bearer beton berpenampang seragam yang DIREGANGKAN Trainz ke
+   arah X. Trainz tidak menyediakan bentuk bearer khusus wesel, jadi bearer panjang tampil sebagai versi
+   regangan dari satu mesh dan tekstur betonnya ikut teregang. Penambat tunggal dan pelat geser
+   (blade_slidechair) mengikuti format resmi. Wiki N3V menyatakan pelat geser BELUM dirender oleh Trainz.
+8. Tidak ada varian salju (season) dan tidak ada endcap. Keduanya opsional dalam contoh resmi.
+9. Jarak bantalan 0,60 m adalah parameter (P['SLEEPER_PITCH'] di build_asset.py), bukan klaim standar
+   seluruh jalur Indonesia.
+10. Normal map: konvensi tangent-space Blender (+Y / OpenGL). Wiki texture file menyebut 'ModifyMap=flipgreen'
+    hanya untuk sumber seperti 3ds Max yang hijaunya terbalik. Jika di game relief tampak terbalik, tambahkan
+    ModifyMap=flipgreen di *_normal.texture.txt.
+11. Tinggi parallax hanya ada di normal ballast (alpha 140..255, sengaja dangkal agar batu tidak "mengambang").
+    Normal atlas rel tidak memakai parallax.
+12. Penanda tekstur di FBX: exporter Blender menulis path absolut di samping nama file. CM mencari tekstur
+    berdasarkan nama file di folder aset dan memakai *.texture.txt yang disediakan.
+13. Penggerak wesel dibuat sebagai aset mojunction terpisah (mesin wesel BSG 9, butir 17), lengkap dengan
+    animasi stang dan suara.
+14. Dua gambar referensi tertukar dengan namanya. "BETON BANTALAN.JPG" berisi baja bergaris dan dipakai untuk
+    kepala rel. "BAJA KEPALA REL.JPG" berisi beton/agregat dan dipakai untuk bantalan.
+16. Varian ballast "Tinggi": tanggul ballast turun sampai 0,75 m di bawah garis spline dan melebar sampai
+    ±3,05 m. Pada terrain datar, bagian bawahnya tertanam. Untuk menampilkan tanggul tinggi, turunkan terrain
+    di sekitar jalur atau naikkan spline di atas terrain. Strip LOD jauh (LOD1/LOD2) varian dibake dengan
+    tinggi ballast normal; perbedaan ketinggian kecil di jarak >150 m.
+17. Mesin wesel (kind "mojunction") adalah PENDEKATAN VISUAL Siemens BSG 9 berdasarkan brosur resmi Siemens
+    (rumah besi cor, tutup baja galvanis berkunci, ~180 kg, langkah 94/122,5/132/163 mm, dipakai di
+    Indonesia). Dimensi rumah mesin diperkirakan, karena gambar dimensi brosur tidak terbaca. Rangka dan kap
+    kuning mengikuti foto pengguna.
+    Format mojunction mengikuti wiki KIND MOJunction (mode0/mode1). Uji pengguna di TRS19 (18 Okt 2026) dengan
+    versi lama: setelah wesel dipindah mode0 disembunyikan tetapi mode1 tidak muncul, sehingga mesin wesel
+    hilang. Versi sekarang: mode0/mode1 hanya dummy tersembunyi, badan di mesh 'body', suara dipicu script
+    (PlaySoundScriptEvent "pm_throw") alih-alih trigger "toggle".
+    Versi beranimasi pertama (16 Okt) di TRS19 pengguna tetap berstatus "Open for Edit"; penyebabnya tidak
+    diketahui. Versi v2 ter-commit tanpa error (18 Okt 21:07); CM membuat id1067_pm_kanan/kiri_rod_scene.kin
+    sesuai tag 'anim'. Perilaku script, suara, dan animasi di Surveyor/Driver belum dilaporkan. Gerakan stang memakai mesh 'rod' dengan animasi .kin yang
+    dikendalikan script id1067_pointmachine.gs (class turunan Junction, API dicocokkan dengan script inti
+    TRS19: GetDirection, SetMeshAnimationFrame, GetMeshAnimationFrameCount, pesan "Junction"/"Toggled").
+    BELUM DIUJI DI GAME untuk versi beranimasi ini: compile script di CM, nama .kin hasil commit
+    (diasumsikan <fbx>_scene.kin, sama dengan lidah/stretcher yang sudah ter-commit di TRS19), sinkron suara
+    dengan gerakan lidah procedural, dan perilaku mode0/mode1 bersama script. Wiki N3V tidak menjelaskan
+    apakah animasi .kin bawaan mesh langsung berputar sebelum script mengaturnya. Script memanggil
+    SetMeshAnimationFrame saat Init dan sekali lagi 0,5 s kemudian untuk menahan stang di posisinya.
+    Durasi gerak lidah procedural diatur engine (animation-loop-speed 0.25 di RailLeft/RailRight) dan
+    belum diukur di game. Stang mesin wesel bergerak 4,0 s; samakan lewat throw-time bila perlu.
+    Suara id1067_pm_throw.wav disintesis dengan numpy di build_asset.py (tahap pm_sound), bukan rekaman.
+    Suara ini pendekatan bunyi mesin wesel elektrik, bukan rekaman BSG 9 asli.
+    Orientasi sumbu lokal objek trackside tidak dijelaskan wiki. Model mengasumsikan sumbu +X lokal mengarah
+    ke sisi trackside positif. Jika stang mengarah menjauhi jalur di game, balik arah objek di Surveyor atau
+    pakai versi sisi lainnya.
+    Stang dibuat untuk jarak trackside 1,75 m dan lidah di ±0,50 m dari sumbu jalur. Letakkan objek di celah
+    antarbantalan dekat ujung lidah.
+15. Contoh resmi N3V "Procedural Track 4.6" hanya dipakai sebagai acuan struktur config, nama mesh khusus,
+    origin, dan arah animasi. Tidak ada mesh, tekstur, atau KUID N3V yang disalin ke paket ini. Arsip contoh
+    tidak memuat file lisensi.
+18. Varian tambahan (18 Okt 2026): bantalan kotor, tanpa ballast (beton), bantalan kayu tanpa ballast.
+    - Bantalan kayu 2000 x 220 x 130 mm, pelat landas + tirpon + klem adalah PENDEKATAN VISUAL ukuran umum
+      bantalan kayu 1067 mm di Indonesia, bukan gambar teknik resmi. Tekstur kayu dibuat prosedural (numpy).
+    - Track tanpa ballast: aset utama (track-type "ballast") hanya berisi bidang 1 mm x 12 m di dalam kaki rel
+      kiri. Di celah rel di area frog bidang ini secara teori bisa terlihat sebagai garis 1 mm.
+    - Track tanpa ballast tidak punya strip LOD jauh: bantalan digambar sampai 400 m, rel sampai 400 m,
+      setelah itu jalur tidak digambar.
+    - Bantalan kotor: strip ballast LOD1/LOD2 (>150 m) masih memakai gambar bantalan bersih.
+    - Ter-commit di Content Manager TRS19 tanpa error (18 Okt 21:07). Belum diuji di Surveyor/Driver.
