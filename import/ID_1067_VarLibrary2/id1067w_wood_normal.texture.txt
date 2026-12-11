@@ -1,0 +1,4 @@
+Primary=id1067w_wood_normal.png
+Tile=st
+NormalMapHint=normalmap
+UsageHint=normal

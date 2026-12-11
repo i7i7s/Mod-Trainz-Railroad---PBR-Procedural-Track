@@ -1,0 +1,83 @@
+kuid                                    <kuid2:821653:252525239:1>
+username                                "i7i7i7i7 - ID Mesin Wesel BSG9 1067 - Kanan"
+kind                                    "mojunction"
+trackside                               1.75
+trainz-build                            4.6
+category-class                          "WA"
+mesh-table-lod-transition-distances     60,250
+category-region                         "ID"
+category-era                            "1990s;2000s;2010s;2020s"
+script                                  "id1067_pointmachine.gs"
+class                                   "ID1067PointMachine"
+description                             "Mesin wesel elektrik (pendekatan visual Siemens BSG 9, dipakai KAI) dengan rangka dan kap kuning. Sisi kanan jalur. Saat wesel dipindah, stang penggerak bergeser 122.5 mm dalam 4.0 detik dengan suara motor, buka kunci dan kunci."
+
+mesh-table
+{
+  mode0
+  {
+    mesh                                "id1067_pm_kanan_dummy.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  mode1
+  {
+    mesh                                "id1067_pm_kanan_dummy.trainzmesh"
+    lod-level                           0
+  }
+  body
+  {
+    mesh                                "id1067_pm_kanan_body.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  rod
+  {
+    mesh                                "id1067_pm_kanan_rod.trainzmesh"
+    anim                                "id1067_pm_kanan_rod_scene.kin"
+    auto-create                         1
+    lod-level                           0
+  }
+  default-lod1
+  {
+    mesh                                "id1067_pm_kanan_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+}
+
+soundscript
+{
+  pm_throw
+  {
+    trigger                             "pm_throw"
+    distance                            3,80
+    nostartdelay                        1
+    repeat-delay                        1
+    volume                              1.0
+    sound
+    {
+      0                                   "id1067_pm_throw.wav"
+    }
+  }
+}
+
+extensions
+{
+  throw-time-821653                   4.0
+  rod-end-frame-821653                120
+  invert-821653                       0
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+kuid-table
+{
+}

@@ -1,0 +1,113 @@
+kuid                                    <kuid2:821653:252525255:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Rail Right Berkarat"
+kind                                    "procedural-track"
+istrack                                 0
+trainz-build                            4.6
+category-class                          "TR"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+track-type                              "rail-right"
+rail-width                              0.070
+checkrail-body-length                   3.000
+wingrail-body-length                    1.600
+blade-smallest-width                    0.004
+blade-taper-length                      2.500
+enable-pfx-collisions                   0
+
+mesh-table
+{
+  rail_right-lod0
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_rail_right_lod0.trainzmesh"
+  }
+  rail_right-lod1
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_rail_right_lod1.trainzmesh"
+  }
+  rail_right-lod2
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_rail_right_lod2.trainzmesh"
+  }
+  wingrail
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_wingrail_right.trainzmesh"
+  }
+  checkrail
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_checkrail_right.trainzmesh"
+  }
+  blade
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_blade_right.trainzmesh"
+    anim                                "id1067_blade_right_scene.kin"
+    animation-loop-speed                0.25
+  }
+  blade_stretcher
+  {
+    mesh-asset                          <kuid2:821653:252525253:1>
+    mesh                                "id1067_stretcher.trainzmesh"
+    anim                                "id1067_stretcher_scene.kin"
+    animation-loop-speed                0.25
+  }
+}
+
+track
+{
+  mesh-length                         6
+  adjust-cross-section-to-ground      0
+  track-lod-tree
+  {
+    lod-distance                        400
+    high-detail
+    {
+      subdivisions                        2
+      lod-distance                        120
+      high-detail
+      {
+        subdivisions                        2
+        lod-distance                        15
+        high-detail
+        {
+          mesh                                "rail_right-lod0"
+        }
+        low-detail
+        {
+          mesh                                "rail_right-lod1"
+        }
+      }
+      low-detail
+      {
+        mesh                                "rail_right-lod2"
+      }
+    }
+    low-detail
+    {
+    }
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+kuid-table
+{
+  0                                   <kuid2:821653:252525253:1>
+}

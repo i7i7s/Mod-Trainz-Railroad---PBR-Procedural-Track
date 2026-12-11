@@ -1,0 +1,3 @@
+Primary=id1067v_far_relkarat_albedo.png
+Tile=st
+UsageHint=albedo

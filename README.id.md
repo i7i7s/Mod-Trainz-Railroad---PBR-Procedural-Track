@@ -17,8 +17,8 @@
 ---
 
 > [!WARNING]
-> **Status: Masih dalam pengembangan (WIP).** Ke-27 aset (`<kuid2:821653:252525226:1>` s.d. `<kuid2:821653:252525252:1>`) sudah ter-commit di Content Manager TRS19 tanpa error (18 Okt 2026) dan lolos pemeriksaan lokal `validate_package.py` (`BLOCK=0, FAIL=0, WARN=0, PASS=805` per 6 Des 2026), **namun belum diuji penuh di Surveyor maupun Driver**.  
-> Folder `import/`, `previews/`, dan `source/id_track_1067.blend` sementara diabaikan lewat `.gitignore` sambil menunggu pembersihan path pengguna lokal (batch A0/A3). Paket aset siap pakai akan tersedia di halaman **Releases**.
+> **Status: Masih dalam pengembangan (WIP).** Ke-38 aset (`<kuid2:821653:252525226:1>` s.d. `<kuid2:821653:252525263:1>`) sudah ter-commit di Content Manager TRS19 tanpa error (11 Des 2026) dan lolos pemeriksaan lokal `validate_package.py` (`BLOCK=0, FAIL=0, WARN=2, PASS=1296, INFO=40`; 2 peringatan berasal dari lereng `1:1,5` varian `Tinggi`/`Tertimbun`), **namun belum diuji penuh di Surveyor maupun Driver**.  
+> Folder `import/` siap-instal (38 aset) sudah masuk repositori lewat Git LFS, sedangkan file `.cdp` dibagikan di halaman **Releases**.
 
 ## Fitur Utama
 
@@ -27,9 +27,10 @@ Seluruh geometri, tekstur, config, dan suara dihasilkan dari kode (`source/build
 - **Rel Utama (`ID_1067_Track`)**:
   - Lebar sepur `1067 mm`, pendekatan visual profil rel R54, bantalan beton monoblok (jarak `0,60 m`), penambat elastis tipe-e dengan shoulder cor dan rail pad karet, serta ballast batu pecah.
   - Wesel prosedural (`kind "procedural-track"`): Trainz otomatis membentuk lidah wesel bergerak, batang penghubung (stretcher), frog/wing rail, rel paksa (`check-gauge 1.033`), dan bearer wesel tegak lurus jalur utama (`sleeper_single`).
-- **Varian Track (total 27 aset)**:
+- **Varian Track (total 38 aset)**:
   - **Warna & profil ballast**: `Baru` (batu abu terang bersih), `Lama` (berdebu gelap), `Tinggi` (profil timbunan 0,75 m, beserta `TinggiBaru` / `TinggiLama`), dan `Tertimbun` (bantalan sebagian tertutup ballast, beserta `TertimbunBaru` / `TertimbunLama`).
   - **Varian khusus**: `BantalanKotor` (bantalan beton berdebu/bernoda oli & karat), `TanpaBallast` (bantalan beton tanpa ballast), dan `KayuTanpaBallast` (bantalan kayu `2000 × 220 × 130 mm` dengan pelat landas baja, tirpon, dan klem).
+  - **Varian kondisi & rel**: `Track_Tanah` (ballast bertanah), `Track_Lumpur` (ballast berlumpur), `Track_Rumput` (ballast berumput + rel berkarat), `Track_RelKarat` (ballast standar + rel berkarat), dan `Track_RelBaru` (ballast baru + rel baru bersih), didukung pustaka & spline rel berkarat (`ID_1067_RailLibKarat` / `RailLeftKarat` / `RailRightKarat`) serta rel baru (`ID_1067_RailLibBaru` / `RailLeftBaru` / `RailRightBaru`).
 - **Mesin Wesel (`ID_1067_PointMachine_Kanan` / `Kiri`)**:
   - Objek trackside `kind "mojunction"` (offset `±1,75 m`), pendekatan visual **Siemens BSG 9**.
   - Dikendalikan TrainzScript (`source/scripts/id1067_pointmachine.gs`): gerak stang 4,0 detik (`122,5 mm`, 120 frame pada 30 fps) tersinkron dengan suara sintesis 4,75 detik (`id1067_pm_throw.wav`). Parameter dapat diatur per objek di `extensions` (`throw-time-821653`, `invert-821653`, `rod-end-frame-821653`).
@@ -54,19 +55,27 @@ Seluruh geometri, tekstur, config, dan suara dihasilkan dari kode (`source/build
 |---|---|
 | ![Render mesin wesel BSG 9](docs/images/preview_point_machine.png) | ![Render varian bantalan kotor, tanpa ballast beton, dan kayu](docs/images/preview_extra_variants.png) |
 
+| Varian Kondisi *(tercermin kiri→kanan: rel baru, rel berkarat, rumput, lumpur, tanah)* | Detail Dekat Rel Berkarat & Rel Baru |
+|---|---|
+| ![Render varian kondisi](docs/images/preview_condition_variants.png) | ![Render dekat rel berkarat dan rel baru](docs/images/preview_rail_rust_new.png) |
+
+## Unduh
+
+- **Cara paling mudah (file `.cdp`)**: Unduh arsip `.cdp` dari halaman **[GitHub Releases](https://github.com/i7i7s/Mod-Trainz-Railroad---PBR-Procedural-Track/releases)**.
+- **Alternatif (folder `import/`)**: Clone repositori ini dengan Git LFS (`git lfs install` + `git lfs pull`), lalu impor langsung ke-38 folder aset dari `import/`.
+
 ## Instalasi
 
-> Paket siap pakai (`.cdp`) akan dibagikan melalui halaman **Releases** GitHub. Karena folder `import/` sementara dikecualikan dari Git hingga pembersihan path lokal di batch A3 selesai, pengguna umum disarankan mengunduh dari halaman Releases.
-
-1. **Melalui halaman Releases (disarankan untuk pengguna)**:
-   - Unduh file `.cdp` dari halaman **Releases**.
+1. **Melalui halaman Releases — `.cdp` (disarankan untuk pengguna)**:
+   - Unduh `ID_Track_1067_Concrete_PBR_38aset.cdp` dari halaman **[Releases](https://github.com/i7i7s/Mod-Trainz-Railroad---PBR-Procedural-Track/releases)**.
    - Buka **Trainz Content Manager** (TRS19 ke atas, `trainz-build 4.6`).
-   - Seret file `.cdp` ke jendela Content Manager (atau lewat menu **File → Import Content Files**) lalu commit bila perlu.
-2. **Dari folder `import/` hasil build lokal (untuk penguji/pengembang)**:
-   - Impor `ID_1067_MeshLibrary`, `ID_1067_VarLibrary`, dan `ID_1067_VarLibrary2` lebih dulu.
-   - Lanjutkan mengimpor komponen (`ID_1067_Rail*`, `ID_1067_Sleepers*`, `ID_1067_Fasteners*`).
-   - Terakhir impor aset `ID_1067_Track*` dan `ID_1067_PointMachine_*`.
-   - Pastikan ke-27 aset ter-commit tanpa status `Faulty` atau `Open for Edit`. Di Surveyor, cari awalan `i7i7i7i7 - ID Track 1067 ...` pada alat Track dan `i7i7i7i7 - ID Mesin Wesel BSG9 1067 ...` pada objek Trackside.
+   - Pilih **Content Manager → Import Content** (atau seret file `.cdp` ke jendela Content Manager), lalu pastikan seluruh 38 aset (`<kuid2:821653:252525226:1>`–`<kuid2:821653:252525263:1>`) ter-commit.
+2. **Dari folder `import/` (alternatif / untuk penguji & pengembang)**:
+   - Buka **Content Manager → Import Content** dan pilih folder-folder di dalam `import/`.
+   - Impor **pustaka lebih dulu**: `ID_1067_MeshLibrary`, `ID_1067_VarLibrary`, `ID_1067_VarLibrary2`, `ID_1067_RailLibKarat`, dan `ID_1067_RailLibBaru`.
+   - Lanjutkan mengimpor komponen lainnya (`ID_1067_Rail*`, `ID_1067_Sleepers*`, `ID_1067_Fasteners*`), aset `ID_1067_Track*`, dan `ID_1067_PointMachine_*`.
+   - **Catatan impor ulang**: Saat mengimpor ulang aset yang sudah terpasang, Content Manager membiarkannya berstatus `Open for Edit` (*Skipped commit*), jadi lakukan commit manual (pustaka lebih dulu).
+   - Pastikan ke-38 aset ter-commit tanpa status `Faulty` atau `Open for Edit`. Di Surveyor, cari awalan `i7i7i7i7 - ID Track 1067 ...` pada alat Track dan `i7i7i7i7 - ID Mesin Wesel BSG9 1067 ...` pada objek Trackside.
 
 ## Membangun Ulang dari Sumber
 
@@ -105,6 +114,7 @@ python tools\privacy_scan.py
 ID_Track_1067_Concrete_PBR/
 ├── .github/ISSUE_TEMPLATE/   # Template laporan bug & permintaan fitur
 ├── docs/images/              # Logo, banner, dan render pratinjau bersih
+├── import/                   # 38 folder aset Trainz siap-instal (lewat Git LFS)
 ├── source/
 │   ├── build_asset.py        # Sumber kebenaran untuk mesh, tekstur, suara, config
 │   ├── validate_package.py   # Pemeriksa lokal paket & geometri -> validation_report.txt
@@ -118,7 +128,7 @@ ID_Track_1067_Concrete_PBR/
 ├── AUDIT_LANJUTAN.md         # Laporan audit lanjutan multi-agent & rencana batch A0-A3
 ├── AUDIT_MODEL_3D.md         # Audit awal model 3D/PBR beserta sumber
 ├── HANDOFF.md                # Catatan serah terima & pipeline build
-├── asset_manifest.csv        # Daftar 27 aset, KUID, kind, dan dependensi
+├── asset_manifest.csv        # Daftar 38 aset, KUID, kind, dan dependensi
 ├── CHANGELOG.md              # Riwayat perubahan
 ├── CONTRIBUTING.md           # Panduan laporan bug & kontribusi
 ├── CREDITS.md                # Asal tekstur, alat, dan referensi standar
@@ -128,7 +138,7 @@ ID_Track_1067_Concrete_PBR/
 └── README.id.md              # Dokumentasi bahasa Indonesia
 ```
 
-*(Catatan: `import/`, `previews/`, dan `source/work/` adalah hasil build/kerja lokal dan dikecualikan di `.gitignore`.)*
+*(Catatan: `*.cdp`, `previews/`, `source/id_track_1067.blend`, dan `source/work/` dikecualikan di `.gitignore`.)*
 
 ## Akurasi dan Sumber
 

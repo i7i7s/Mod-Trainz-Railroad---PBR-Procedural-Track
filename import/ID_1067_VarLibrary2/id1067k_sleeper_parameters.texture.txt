@@ -1,0 +1,4 @@
+Primary=id1067k_sleeper_parameters.png
+Alpha=id1067k_sleeper_parameters.png
+Tile=st
+UsageHint=parameter

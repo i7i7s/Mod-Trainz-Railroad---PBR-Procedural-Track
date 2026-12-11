@@ -8,14 +8,17 @@ secara otomatis saat junction dibuat.
 
 STATUS PENTING
 --------------
-* KUID sudah dipasang: <kuid2:821653:252525226:1> .. <kuid2:821653:252525252:1> (27 aset, lihat
-  asset_manifest.csv).
+* KUID sudah dipasang: <kuid2:821653:252525226:1> .. <kuid2:821653:252525263:1> (38 aset, lihat
+  asset_manifest.csv). 252525253..263 adalah varian kondisi (11 Des 2026), lihat MOD TAMBAHAN: VARIAN KONDISI.
   Langkah 1 tidak perlu dijalankan lagi, kecuali Anda ingin memakai ID lain.
 * Paket sudah diperiksa secara lokal (lihat validation_report.txt: 0 FAIL). Aset dasar dan varian ballast
   sudah diimpor pengguna ke TRS19 dan ter-commit. Impor 18 Okt 2026 pukul 21:07: ke-27 aset (termasuk mesin
   wesel v2 dan varian bantalan kotor/tanpa ballast/kayu) ter-commit di Content Manager TRS19 tanpa error.
   Peringatan yang muncul ("shading mode not recognized: Phong", "Not suitable for vcache optimization",
   "Simplified dummy tracks with just one key") tidak berbahaya. Uji di Surveyor/Driver belum dilaporkan.
+* Batch varian kondisi (11 Des 2026) BELUM diimpor ke Content Manager: 11 aset baru (KUID 252525253..263),
+  ditambah aset lama yang isinya berubah: ID_1067_VarLibrary (mesh varian baru), ID_1067_VarLibrary2 (atlas
+  kayu dari foto) dan kedua ID_1067_PointMachine (suara baru). Impor ulang ke-38 aset.
 
 ISI FOLDER
 ----------
@@ -25,7 +28,8 @@ source/
   validate_package.py      pemeriksaan lokal, menulis validation_report.txt
   set_kuid.py              mengganti KUID placeholder dengan KUID Anda
   limitations_ID.txt       daftar keterbatasan (juga dicantumkan di laporan)
-  texture_sources/         4 gambar albedo sumber + gambar referensi
+  texture_sources/         4 foto albedo sumber, gambar referensi, 7 tekstur buatan AI (ASAL_BAHAN_AI.txt)
+  sound_sources/           bahan suara mesin wesel buatan AI
   work/                    data bake antara (.npz), statistik geometri, log build
 import/                    7 aset Trainz, masing-masing berisi config.txt + thumbnail.jpg
   ID_1067_MeshLibrary/     kind "mesh": 30 FBX + 6 PNG + 6 texture.txt (dipakai semua aset lain)
@@ -105,8 +109,8 @@ Folder import/ baru (impor ID_1067_VarLibrary lebih dulu):
 Semua varian memakai rel, bantalan, dan penambat yang sama dengan paket utama, jadi junction bekerja sama.
 Varian dengan ballast berbeda bisa disambung pada spline yang berurutan.
 Profil Tinggi: tanggul turun 0,75 m di bawah spline. Di tanah datar (terrain setinggi spline) tanggul itu
-tertanam, sehingga yang tampak hanya ballast 2,5-3,5 cm lebih tinggi dan bahu ~0,3 m lebih lebar dibanding
-profil normal. Ini disengaja (profil untuk jalur di atas timbunan). Agar tanggul terlihat, NAIKKAN spline
+tertanam, sehingga yang tampak hanya ballast ~1,5 cm lebih tinggi di antara bantalan dan bahu ~5 cm lebih lebar
+dibanding profil normal. Ini disengaja (profil untuk jalur di atas timbunan). Agar tanggul terlihat, NAIKKAN spline
 jalur ~0,7 m di atas terrain (atur ketinggian titik spline di Surveyor) atau turunkan terrain di sekitarnya.
 
 MOD TAMBAHAN: BANTALAN KOTOR, TANPA BALLAST, BANTALAN KAYU
@@ -121,13 +125,30 @@ Folder import/ baru (impor ID_1067_VarLibrary2 lebih dulu, lalu komponen, terakh
   ID_1067_SleepersKayu             komponen: bantalan kayu 2000 x 220 x 130 mm (4 varian papan, retak serat)
   ID_1067_FastenersKayuLeft/Right  komponen: pelat landas baja + 4 tirpon + 2 klem kaki rel
   ID_1067_Track_KayuTanpaBallast   rel + bantalan kayu + pelat landas, TANPA ballast
-Track tanpa ballast diletakkan langsung di atas terrain/lantai: dasar bantalan beton 7 cm di bawah spline
+Track tanpa ballast diletakkan langsung di atas terrain/lantai: dasar bantalan beton 8 cm di bawah spline
 (sedikit terbenam), dasar bantalan kayu 0,5 cm di bawah spline. Aset utamanya hanya berisi mesh 1 mm yang
 tersembunyi di dalam kaki rel kiri, karena procedural track memerlukan mesh pada aset "ballast".
 Rel, junction (lidah, frog, check rail) dan mesin wesel sama dengan paket utama. Junction pada track kayu
 memakai bearer kayu (sleeper_single) dan pelat landas tunggal (chair_single) dari komponen kayu.
-Catatan: bantalan kotor hanya mengganti tekstur bantalan dekat (<150 m). Strip ballast jauh (LOD1/LOD2)
-tetap memakai gambar bantalan bersih dari paket utama.
+Catatan: Track_BantalanKotor memakai strip ballast jauh (LOD1/LOD2) sendiri yang dibake dari atlas bantalan
+kotor (mesh id1067v_kotor_normal_lod* di ID_1067_VarLibrary), jadi bantalan tidak berubah terang di 150 m.
+
+MOD TAMBAHAN: VARIAN KONDISI (11 Des 2026)
+------------------------------------------
+Impor pustaka dulu (ID_1067_RailLibKarat, ID_1067_RailLibBaru, ID_1067_VarLibrary), lalu spline rel, terakhir
+aset Track_*:
+  ID_1067_RailLibKarat / RailLibBaru   kind "mesh": salinan FBX rel paket utama + atlas rel berkarat / baru
+  ID_1067_RailLeftKarat / RightKarat   komponen: rel berkarat (lidah, wing rail, check rail ikut berkarat)
+  ID_1067_RailLeftBaru / RightBaru     komponen: rel baru (badan dan kaki masih berkulit gilas biru-kelabu)
+  ID_1067_Track_Tanah                  ballast bertanah (sela batu terisi tanah cokelat), rel standar
+  ID_1067_Track_Lumpur                 ballast berlumpur (mud pumping, batu setengah terbenam), rel standar
+  ID_1067_Track_Rumput                 jalur jarang dipakai: rumput/tanah di sela batu + rel berkarat
+  ID_1067_Track_RelKarat               ballast standar + rel berkarat penuh tanpa jalur roda mengilap
+  ID_1067_Track_RelBaru                ballast baru + rel baru
+Bentuk ballast sama dengan profil normal; kondisi dibuat lewat tekstur. Bantalan, penambat, junction, dan
+mesin wesel sama dengan paket utama. Tanah dan lumpur jelas cokelat; rumput hanya sedikit hijau.
+Tekstur kondisi dan kayu memakai bahan buatan AI (lihat source/texture_sources/ASAL_BAHAN_AI.txt).
+Pratinjau: previews/18_varian_kondisi.png, 19_lumpur_dekat.png, 20_rumput_dekat.png, 21_rel_karat_baru_dekat.png.
 
 MOD TAMBAHAN: MESIN WESEL BSG 9 (kotak kuning)
 ---------------------------------------------
@@ -141,7 +162,7 @@ Animasi dan suara saat wesel dipindah (diklik di Driver/Surveyor, oleh AI, atau 
   - Lidah wesel dan stretcher digerakkan oleh sistem procedural track Trainz sendiri (mesh 'blade' dan
     'blade_stretcher' di RailLeft/RailRight). Tidak ada tag config untuk suara di procedural track.
   - Mesin wesel memutar suara id1067_pm_throw.wav (4,75 detik: relay, motor naik putaran, buka kunci, gesekan
-    lidah, kunci masuk, motor berhenti). Suara dipicu script lewat PlaySoundScriptEvent("pm_throw") tepat saat
+    lidah, kunci masuk tepat di 3,6 s, motor berhenti; dibuat dari bahan suara AI). Suara dipicu script lewat PlaySoundScriptEvent("pm_throw") tepat saat
     stang mulai bergerak. Suara terdengar penuh sampai 3 m dan berhenti di luar 80 m.
   - Stang penggerak + 2 stang pendeteksi + klem bergeser 122,5 mm dalam 4,0 detik, sinkron dengan suara:
     0-0,4 s motor mulai dan kunci dilepas (stang diam), 0,4-3,6 s stang bergeser dengan percepatan halus,
@@ -176,11 +197,19 @@ tinggi rel 0.300      : permukaan atas rel di atas spline (sama dengan contoh re
 check-gauge 1.033     : 1067 - celah rel paksa 34 mm; PM 60/2012 3.1.2.8 b.5-b.6 (wesel R54: 1031-1043 mm)
 lidah 5,0 m, taper 2,5 m, ujung 4 mm; check rail body 3,0 m; wing rail body 1,6 m
 
-Menjalankan ulang build (Blender 5.x, tanpa membuka UI):
+Menjalankan ulang build (Blender 5.x, tanpa membuka UI). Untuk rilis, jalankan dari drive netral agar FBX
+dan .blend tidak memuat path folder pengguna (validator FAIL jika ada):
+  subst T: "<folder proyek>"
+  cd /d T:\
   "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" -b --factory-startup ^
-      --python source\build_asset.py -- all
-Tahap terpisah: tex_ballast tex_rail geo tex_far compose export tex_variants variants tex_pm pm pm_sound
-                previews previews_extra previews_tertimbun previews_pm assets validate
+      --python T:\source\build_asset.py -- all
+  subst T: /d
+Tahap terpisah: tex_ballast tex_rail tex_rail_cond geo tex_far compose export tex_extra tex_variants
+                tex_far_var variants cond_libs tex_pm pm pm_sound extra_geo previews previews_extra
+                previews_tertimbun previews_pm previews_extra2 previews_cond assets validate
+  Bentuk bantalan/ballast berubah: -- geo tex_far compose export tex_extra tex_far_var variants cond_libs
+                extra_geo previews previews_extra previews_tertimbun previews_pm previews_extra2 previews_cond
+                assets validate
   Hanya mesin wesel (mesh + animasi, suara, preview, config): -- pm pm_sound previews_pm assets
 Catatan: tahap 'assets' membaca KUID dari source/.kuid_state.json (dibuat oleh set_kuid.py), jadi rebuild
 tidak mengembalikan KUID ke placeholder.
@@ -191,11 +220,12 @@ id1067_rail.m.pbrmetal    -> id1067_rail_albedo.png (sRGB), id1067_rail_normal.p
                              id1067_rail_parameters.png (RGBA linear)
 id1067_ballast.m.pbrmetal -> id1067_ballast_albedo.png, id1067_ballast_normal.png (alpha = tinggi parallax),
                              id1067_ballast_parameters.png
-Parameters RGBA = R emissive (0), G roughness, B ambient occlusion, A metallic (baja kepala rel 1, karat/
-beton/batu/pad 0). Bukan ORM standar. File PNG ditulis langsung dari data, jadi kanal alpha tidak
+Parameters RGBA = R emissive (0), G roughness, B ambient occlusion, A metallic (biner: hanya jalur roda kepala
+rel, galvanis mesin wesel, dan baja aus = 1; oksida, karat, klip, beton, batu, pad = 0). Bukan ORM standar. File PNG ditulis langsung dari data, jadi kanal alpha tidak
 dipremultiply.
 Atlas rel 2048x2048 (dari atas ke bawah): baja kepala rel | karat badan & kaki rel | beton bantalan |
-klip/shoulder/pad | strip "bantalan + rel dilihat dari atas" untuk ballast LOD1/LOD2.
+penambat (U: klip 0-0,375 | shoulder 0,375-0,75 | pad/insulator 0,75-0,875 | pelat geser/stretcher 0,875-1) |
+strip "bantalan + rel dilihat dari atas" untuk ballast LOD1/LOD2. Tekstur rel berulang tiap 1,5 m (= potongan rel).
 Atlas ballast 2048x2048 = tile 1,5 m hasil bake dari ~7000 batu high-poly yang menyambung di tepi.
 Geometri sumber bake tidak ikut diekspor.
 

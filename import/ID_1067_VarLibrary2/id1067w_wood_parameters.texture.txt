@@ -1,0 +1,4 @@
+Primary=id1067w_wood_parameters.png
+Alpha=id1067w_wood_parameters.png
+Tile=st
+UsageHint=parameter

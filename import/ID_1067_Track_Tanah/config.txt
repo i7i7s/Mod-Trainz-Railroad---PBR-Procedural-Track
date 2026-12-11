@@ -1,0 +1,120 @@
+kuid                                    <kuid2:821653:252525259:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Ballast Bertanah"
+kind                                    "procedural-track"
+istrack                                 1
+trainz-build                            4.6
+category-class                          "TR"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+track-type                              "ballast"
+track-gauge                             1.067
+check-gauge                             1.033
+sleepers-orientation                    "straightest"
+track-condition                         0.9
+description                             "Varian kondisi ID Track 1067 Concrete PBR: ballast bertanah: sela batu terisi tanah cokelat dan debu, batu berlapis tanah. Rel, bantalan dan penambat paket utama. Mendukung procedural junction."
+
+mesh-table
+{
+  track-lod0
+  {
+    mesh-asset                          <kuid2:821653:252525233:1>
+    mesh                                "id1067v_tanah_normal_lod0.trainzmesh"
+  }
+  track-lod1
+  {
+    mesh-asset                          <kuid2:821653:252525233:1>
+    mesh                                "id1067v_tanah_normal_lod1.trainzmesh"
+  }
+  track-lod2
+  {
+    mesh-asset                          <kuid2:821653:252525233:1>
+    mesh                                "id1067v_tanah_normal_lod2.trainzmesh"
+  }
+}
+
+track
+{
+  mesh-length                         12
+  adjust-cross-section-to-ground      0
+  track-lod-tree
+  {
+    lod-distance                        600
+    high-detail
+    {
+      subdivisions                        2
+      lod-distance                        150
+      high-detail
+      {
+        subdivisions                        2
+        mesh                                "track-lod0"
+      }
+      low-detail
+      {
+        mesh                                "track-lod1"
+      }
+    }
+    low-detail
+    {
+      mesh                                "track-lod2"
+    }
+  }
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+attached-splines
+{
+  rail_left
+  {
+    lateral-offset                      -0.5685
+    use-same-direction                  1
+    spline-kuid                         <kuid2:821653:252525228:1>
+    visual-only                         1
+  }
+  rail_right
+  {
+    lateral-offset                      0.5685
+    use-same-direction                  1
+    spline-kuid                         <kuid2:821653:252525229:1>
+    visual-only                         1
+  }
+  sleepers
+  {
+    lateral-offset                      0
+    use-same-direction                  1
+    spline-kuid                         <kuid2:821653:252525230:1>
+    visual-only                         1
+  }
+  chairs_left
+  {
+    lateral-offset                      -0.5685
+    use-same-direction                  1
+    spline-kuid                         <kuid2:821653:252525231:1>
+    visual-only                         1
+  }
+  chairs_right
+  {
+    lateral-offset                      0.5685
+    use-same-direction                  1
+    spline-kuid                         <kuid2:821653:252525232:1>
+    visual-only                         1
+  }
+}
+
+kuid-table
+{
+  0                                   <kuid2:821653:252525233:1>
+  1                                   <kuid2:821653:252525228:1>
+  2                                   <kuid2:821653:252525229:1>
+  3                                   <kuid2:821653:252525230:1>
+  4                                   <kuid2:821653:252525231:1>
+  5                                   <kuid2:821653:252525232:1>
+}

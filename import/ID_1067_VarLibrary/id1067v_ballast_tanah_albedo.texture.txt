@@ -1,0 +1,3 @@
+Primary=id1067v_ballast_tanah_albedo.png
+Tile=st
+UsageHint=albedo

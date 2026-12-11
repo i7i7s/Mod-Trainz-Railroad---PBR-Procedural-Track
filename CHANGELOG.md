@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.0.0-kondisi] - 2026-12-11
+
+### Added
+- **Batches A0–A3** completed: expanded `source/validate_package.py` checks, PNG size optimization, disabled Blender render stamps, N-67 sleeper dimensions (`210/190 mm`), parametric ballast (`1.50 m` shoulder peak, `0.080 m` crib), revised e-clip & cast shoulder geometry, PBR material calibration, periodic seamless ballast textures, dedicated far-LOD strip for `Track_BantalanKotor`, and clean rebuild from a neutral path (`0` privacy findings).
+- **Condition Variants Batch** (11 new assets, KUID2 `<kuid2:821653:252525253:1>`–`<kuid2:821653:252525263:1>`, bringing the suite to **38 total assets**):
+  - Rusted rail library & splines (`ID_1067_RailLibKarat`, `ID_1067_RailLeftKarat`, `ID_1067_RailRightKarat`)
+  - New rail library & splines (`ID_1067_RailLibBaru`, `ID_1067_RailLeftBaru`, `ID_1067_RailRightBaru`)
+  - Condition tracks: `ID_1067_Track_Tanah`, `ID_1067_Track_Lumpur`, `ID_1067_Track_Rumput`, `ID_1067_Track_RelKarat`, `ID_1067_Track_RelBaru`
+- Updated timber sleeper atlas (`ID_1067_VarLibrary2`) using `KAYU_BANTALAN_SISI` / `KAYU_BANTALAN_UJUNG` textures and updated `id1067_pm_throw.wav` in both point machines (`ID_1067_PointMachine_Kanan` / `Kiri`) from `pm_throw_ai_mentah.wav`.
+- Included ready-to-install `import/` (38 asset folders) in the repository via Git LFS and exported the `.cdp` archive (`ID_Track_1067_Concrete_PBR_38aset.cdp`) for GitHub Releases.
+- All 38 assets committed in TRS19 Content Manager without errors (11 Dec 2026; Surveyor/Driver testing still pending).
+
 ### Added
 - Multi-agent follow-up audit ([AUDIT_LANJUTAN.md](AUDIT_LANJUTAN.md)) and owner decisions (10 Dec 2026) defining batches A0–A3 and post-A3 variants.
 - Initial 3D/PBR audit ([AUDIT_MODEL_3D.md](AUDIT_MODEL_3D.md)), developer handoff ([HANDOFF.md](HANDOFF.md)), and project skills in `.agents/skills/`.

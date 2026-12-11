@@ -103,6 +103,22 @@ Prinsip: satu batch = snapshot → satu build headless → `validate_package.py`
 | `CRIB_Z` (normal) | ~0,070 | 0,080 | kompromi agar stang mesin wesel terlihat |
 - Permukaan atas rel tetap 0,300, gauge 1,067. Varian Tinggi/Tertimbun yang sesuai aturan "rata dengan bantalan".
 
+**Status A1: selesai 10-11 Desember 2026.** Snapshot penuh (`.blend`, `import/`, `previews/`, skrip, `work/far_*.npz`, `work/*.json`) di `source/work/snapshot_before_A1_20261210_1643/`.
+- Semua nilai di tabel di atas dipasang. `SLEEPER_H_MID` diganti `SLEEPER_MID_DROP` (tinggi tengah kini turunan). Profil ballast `normal` dibentuk oleh `normal_profile()` dari `P`, jadi mesh ballast dan strip LOD jauh memakai `CRIB_Z` yang sama.
+- Kepala shoulder dipendekkan dari y +0,070 ke +0,060 agar muat di bantalan selebar 150 mm. Ini sementara; shoulder diganti di A2.
+- Acuan `orient_outward` bantalan kini mengikuti x (sisi bawah menyempit ke tengah).
+- `tex_far_var` kini membake ulang strip jauh varian (standar/baru/lama) tanpa membake ulang tile batu.
+- Tahap: `geo tex_far compose export tex_far_var variants tex_extra extra_geo previews previews_extra previews_tertimbun previews_pm previews_extra2 assets validate`.
+- Validator diperketat: bantalan vs N-67, lebar bahu, crib, lereng `normal`, ballast vs bantalan, dan strip jauh usang kini FAIL bila menyimpang.
+- Hasil: `BLOCK=0, FAIL=0, WARN=23, PASS=831, INFO=25`. Gauge LOD0-2 tetap 1,067, puncak rel 0,300.
+  - Bantalan terukur: 0,210/0,190, bawah 0,250/0,226, atas 0,150. Ballast normal: crib 0,080, bahu 0,50, lereng 1:2, kaki ±1,88.
+  - Privasi turun dari 123 ke 73 file: semua thumbnail dan preview hasil render ulang sudah bersih. Yang tersisa 73 FBX (A3).
+  - Sisa WARN: klip (A2), `U_RAIL` (A2), PBR (A2), seam ballast (A3), privasi FBX (A3), lereng varian Tinggi/Tertimbun 1:1,5 (belum dijadwalkan).
+- Klip lama kini menjorok 11,5 mm melewati bidang atas datar bantalan (|dy| 0,0746 vs ±0,063). Di preview 04 tidak tampak mengganggu; diperbaiki bersama e-clip baru di A2.
+- Preview 04, 05, 09, 12, 17 sudah dicek: lekukan tengah landai, bahu lebih lebar, stang mesin wesel tetap terlihat di atas crib.
+- Waktu build tercatat 7,5 jam. Hampir semuanya jeda antara tahap `variants` (selesai 17:07) dan `tex_extra` (selesai 23:47); pada Oktober `tex_extra` hanya beberapa menit. Kemungkinan besar komputer tidur. Render preview sendiri sekitar 30 menit.
+- Di `build_log.txt` ada satu entri `assets validate` pukul 00:11 yang berjalan bersamaan dengan build ini, bukan dari build ini. Hasil akhir tetap dari build A1 (selesai 00:18).
+
 ### A2. Penambat + warna rel (#2, PBR klip, #5, `U_RAIL`), sekitar 20-22 menit
 - e-clip: batang Ø19 mm (Pandrol 18-20 mm, TERVERIFIKASI), tinggi ≤ 60 mm di atas bantalan, kaki klip menekan bibir insulator 5 mm (bukan baja). Diuji di salinan: lolos tapi mepet (tinggi 59,9 mm, jarak ke shoulder 1,1 mm). Lebar klip melintang 109 mm, 14 mm lebih lebar dari angka sekunder 95 mm.
 - Shoulder: blok dasar x 0,080-0,135, y ±0,045, tertanam 30 mm, terlihat 15 mm; menara mata dipendekkan ke y −0,028..+0,020. DUGAAN, cocokkan dengan foto.
@@ -112,11 +128,54 @@ Prinsip: satu batch = snapshot → satu build headless → `validate_package.py`
 - Rel: jalur roda 32 mm, sRGB ±186-198, metallic 1, roughness 0,18-0,28; tepi kepala metallic 0, roughness 0,55-0,72; badan rel sRGB (84-90, 62-67, 54-58), saturasi turun dari 0,52 ke ±0,35.
 - `U_RAIL` = 1,5.
 
+**Status A2: selesai 11 Desember 2026.** Snapshot (`.blend`, `import/`, `previews/`, skrip, `work/*.npz` kecuali tile ballast, `work/*.json`) di `source/work/snapshot_before_A2_20261211_1044/`.
+- e-clip parametrik (`FAST`, `eclip_points()`), 14 titik, `catmull(per=3)` di LOD0. LOD1 memakai titik tetap `[0,1,3,5,7,9,11,13]`, tabung 4 sisi.
+- Shoulder baru: blok dasar tertanam 30 mm dan terlihat 15 mm, menara mata, dan cincin mata. Insulator: tiang + bibir 5 mm yang mengikuti kemiringan kaki rel (`rail_foot_top()` dari `HALF_LOD0`).
+- Kait transformasi `fast_xf()` (sekarang identitas + cermin) sudah dipasang untuk rel miring 1:40 (#4).
+- Hasil ukur mesh: tinggi klip 59,7 mm (batas 60), kaki klip ke bibir insulator 0,21 mm, kaki klip ke baja kaki rel 4,5 mm, |dy| maks 0,060 (bidang datar ±0,063), tapak melintang sampai |x| 0,153.
+  - Uji geometri pertama: kaki klip masuk 0,58 mm ke bibir (lekukan spline). Ditambah `TOE_CLEAR` 0,8 mm.
+- `R_FAST` dibagi ulang (`FAST_U`). Pelat geser dan stretcher pindah ke sub-region "misc", yaitu baja teroksidasi non-logam (opsi B, karena pelat geser tidak dirender Trainz). Insulator memakai sub-region pad.
+- PBR, diukur dari atlas hasil build:
+  - Jalur roda sRGB 189, metallic 1, roughness 0,18-0,28, lebar 32 mm + transisi 4 mm.
+  - Tepi kepala oksida (90, 84, 80), roughness 0,63, metallic 0.
+  - Badan karat (88, 66, 56), saturasi 0,36. Klip 61, roughness 0,57. Shoulder (69, 57, 53), roughness 0,84. Pad 45.
+  - Mesin wesel: galvanis logam sRGB 192, kotoran dan karat non-logam.
+  - Baja aus atlas kayu sRGB 179. Awalnya 166, warna aus dinaikkan dari 0,42 ke 0,50 linear.
+- Metallic biner di semua atlas. Strip LOD jauh dipotong di 0,75 setelah bake (`FAR_METAL_CUT`), karena filter bake mencampur tepi rel dengan ballast.
+- Dua putaran kalibrasi warna (`tex_rail compose`):
+  - Putaran pertama: jalur roda 175 dan karat (97, 78, 70).
+  - Putaran kedua: `STEEL_GAIN` 2,10, `STEEL_POL` 0,64, karat `Saturation` 0,75 / `Value` 0,63.
+- Build penuh 25 menit: `geo tex_far compose export tex_far_var variants pm tex_extra extra_geo previews previews_extra previews_tertimbun previews_pm previews_extra2 assets validate`. Lalu `tex_extra previews_extra2 assets validate` untuk warna aus kayu.
+- Validator: cek klip, tapak penambat, dan PBR per region kini FAIL bila menyimpang. Hasil: `BLOCK=0, FAIL=0, WARN=7, PASS=847, INFO=26`.
+  - Sisa WARN: privasi 81 FBX (A3; semua FBX diekspor ulang jadi kembali 81), seam ballast 4 tekstur (A3), lereng varian Tinggi/Tertimbun 1:1,5 (belum dijadwalkan).
+- Preview 01, 03, 04, 09, 16 sudah dicek.
+
 ### A3. Seam ballast, strip jauh BantalanKotor, build penuh bersih (sekitar 30-35 menit)
 - Seam ballast diperbaiki (warna dan noise dibuat periodik).
 - Strip jauh dan mesh LOD1/2 sendiri untuk Track_BantalanKotor (KUID tetap).
 - Build **penuh** dari path netral, misalnya `subst T: <folder proyek>`, agar FBX tidak membawa path pengguna. Pindaian privasi harus 0 temuan (FAIL).
 - Lalu impor ulang semua 27 aset ke Content Manager dan commit.
+
+**Status A3: selesai 11 Desember 2026.** Snapshot (`.blend`, `import/`, `previews/`, skrip, semua `work/*.npz` termasuk tile ballast, `work/*.json`) di `source/work/snapshot_before_A3_20261211_1128/`. Salinan `build_asset.py` di snapshot itu sudah dikembalikan ke keadaan A2.
+- **Seam ballast.** Setiap salinan batu di tepi tile menyimpan geseran (`ox`, `oy`, atribut face), lalu warna foto, noise debu, dan noise halus diambil dari posisi batu asli. Noise tanah dibuat periodik 4D (lingkaran per sumbu).
+  - Rasio seam albedo: standar/baru/lama 0,95-0,97 (U) dan 0,89-0,90 (V). Sebelumnya 4,5 / 4,1.
+  - Kecerahan rata-rata ballast tidak berubah (sRGB 102,6 vs 102,5). Seam U strip jauh: standar 1,04, kotor 1,11.
+- **Strip jauh BantalanKotor.**
+  - `tex_extra` menyimpan `work/rail_regions_kotor.npz`. `stage_tex_far("kotor")` membake ballast standar + atlas kotor.
+  - `variants` menulis `id1067v_far_kotor_*` dan mesh `id1067v_kotor_normal_lod0..2` di VarLibrary. `mesh-table` Track_BantalanKotor menunjuk ke mesh itu (KUID tetap; kuid-table kini memuat VarLibrary, bukan MeshLibrary).
+  - `tex_extra` dipindah ke sebelum `tex_variants` di `STAGES`.
+- **Hasil ukur bantalan kotor.** Piksel bantalan di strip jauh diambil dari beda strip kotor dan strip standar (ballast identik), di tengah jalur |x| 0,15-0,40 m.
+  - Dekat 0,211 vs jauh 0,177 (linear), selisih 16%. Sebelumnya bantalan jauh memakai strip bersih (selisih ±100%).
+  - Bantalan bersih dekat 0,376 vs jauh 0,371.
+  - Ukuran pertama dengan persentil 80 piksel terang memberi 35%. Ukuran itu bias, karena memilih bagian bantalan bersih yang paling terang; tidak dipakai.
+- **Build penuh `all` dari `subst T:`** selesai dalam 33 menit. Drive `T:` dihapus lagi setelahnya. Ekspor uji dari `T:` sebelumnya: 0/30 FBX MeshLibrary memuat path pengguna.
+  - FBX kini menyimpan `T:\source\id_track_1067.blend` dan `T:\import\...`.
+  - `main()` mencetak PERINGATAN jika dijalankan dari path `\Users\`.
+- **Validator.**
+  - Privasi dan seam ballast kini FAIL. Cek baru: bantalan kotor dekat vs strip jauh (batas 20%).
+  - Hasil: `BLOCK=0, FAIL=0, WARN=2, PASS=871, INFO=27`. Privasi 0 dari 236 file. WARN tersisa: lereng 1:1,5 varian Tinggi/Tertimbun (belum dijadwalkan).
+- Preview 05, 07, 17 dicek: tidak ada garis sambungan ballast, dan varian serta bantalan kotor normal.
+- **Belum:** impor ulang 27 aset ke Content Manager, commit, dan uji di Surveyor/Driver (oleh pemilik).
 
 ### B. Butuh keputusan kamu
 | No | Keputusan | Saran |
@@ -126,7 +185,7 @@ Prinsip: satu batch = snapshot → satu build headless → `validate_package.py`
 | B3 | Tanda cetak #8 | ikuti draf SNI, tanpa logo sampai ada foto. Kerjakan setelah A1 |
 | B4 | **Lisensi paket, kredit, asal 4 JPG sumber tekstur, disclaimer Siemens/KAI** | memblokir rilis. Contoh: `license "CC BY-NC-SA 4.0"` di config + teks lengkap di README |
 | B5 | Hapus duplikat ballast, kecilkan atlas kotor | ya, setelah A3 dan uji di game |
-| B6 | #9 varian R42 (6 aset baru, KUID 252525253-258) | setelah A3 |
+| B6 | #9 varian R42 (6 aset baru; KUID ditetapkan saat batch itu, paling awal 252525264) | setelah A3 |
 | B7 | #10 varian kondisi (rel berkarat, rel baru, tanah, lumpur) | setelah rilis pertama |
 | B8 | Bahu ballast 50 cm (tabel penampang) vs 60 cm (tabel kelas I) | 50 cm |
 
@@ -139,10 +198,10 @@ Prinsip: satu batch = snapshot → satu build headless → `validate_package.py`
 | B4 | **Lisensi CC BY-NC-SA 4.0.** Empat JPG di `source/texture_sources/` adalah **foto milik pemilik proyek**, jadi boleh dipakai dan cukup dicatat di kredit. Nama/handle penulis untuk kredit ditanyakan saat menulis README rilis (jangan diisi otomatis dari data akun). Disclaimer merek (Siemens, KAI, Pindad, Pandrol) tetap ditambahkan. |
 | B5 | **Ya.** Hapus duplikat ballast dan kecilkan atlas bantalan kotor, setelah A3 dan uji di game. |
 | B6 | **Ya.** Varian R42 (6 aset baru), setelah A3. |
-| B7 | **Ya.** Varian kondisi: rel berkarat, rel baru, ballast tanah, lumpur (lewat tekstur), setelah A3. |
+| B7 | **Ya.** Varian kondisi: rel berkarat, rel baru, ballast tanah, lumpur (lewat tekstur), setelah A3. **Selesai 11 Des 2026** (plus ballast berumput), KUID 252525253-263. |
 | B8 | **50 cm.** Puncak bahu 1,50 m dari sumbu. |
 
-Urutan aset baru setelah A3 (KUID mulai 252525253, didaftarkan lewat `ASSETS`/`EXTRA_ASSETS`): varian DE clip, R42, varian kondisi. Jumlah KUID pastinya ditetapkan saat perencanaan batch tersebut.
+Urutan aset baru setelah A3 **berubah** (11 Des 2026): varian kondisi dikerjakan lebih dulu karena bahan teksturnya sudah tersedia, dan memakai KUID 252525253-263 (11 aset, daftar `COND_ASSETS` di `build_asset.py`, ditambahkan di belakang `ASSETS` sehingga 27 KUID lama tidak bergeser). Varian DE clip dan R42 menyusul dengan KUID mulai 252525264, juga ditambahkan di belakang daftar. Jangan menyisipkan aset ke `TRACK_VARIANTS` atau `EXTRA_ASSETS`: offset KUID dihitung dari urutan daftar itu.
 
 ### C. Ditunda sampai ada uji di Trainz atau foto
 - #4 rel 1:40 (uji wesel beton dan kayu, tumit lidah, pelat geser). Rollback `RAIL_CANT = 0`.

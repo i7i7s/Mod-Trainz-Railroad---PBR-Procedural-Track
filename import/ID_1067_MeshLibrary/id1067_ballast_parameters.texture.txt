@@ -1,0 +1,4 @@
+Primary=id1067_ballast_parameters.png
+Alpha=id1067_ballast_parameters.png
+Tile=st
+UsageHint=parameter

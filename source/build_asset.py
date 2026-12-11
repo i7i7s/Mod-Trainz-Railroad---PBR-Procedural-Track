@@ -17,7 +17,7 @@ HowTo/Build Procedural Track for T:ANE). Script ini hanya menulis ke folder pake
     <paket>/previews/...
 Tidak ada yang ditulis ke database internal Trainz.
 """
-import bpy, bmesh, math, os, sys, json, random, zlib, struct, time, csv, shutil
+import bpy, bmesh, math, os, sys, json, random, re, zlib, struct, time, csv, shutil
 import numpy as np
 from mathutils import Vector, Matrix, Euler
 
@@ -85,7 +85,9 @@ P = dict(
     RAIL_PIECE=1.5,         # panjang mesh rel LOD0/LOD1 (mesh-length 6 / 2 / 2)
     TRACK_MESH_LEN=12.0,    # mesh-length ballast; LOD0 3 m, LOD1 6 m, LOD2 12 m
     TEX=2048,
-    U_RAIL=2.0,             # meter per 1 U pada strip rel di atlas
+    U_RAIL=1.5,             # meter per 1 U pada strip rel di atlas (= RAIL_PIECE agar tekstur menyambung antar potongan)
+    RUNBAND_W=0.032,        # lebar jalur roda mengilap di kepala rel (penilaian visual)
+    RUNBAND_FADE=0.004,     # transisi tepi jalur roda
     BALLAST_TILE=1.5,       # periode tile ballast (m)
     FAR_PERIOD=3.0, FAR_HALF=1.2,
     SEED=1067,
@@ -109,6 +111,21 @@ BALLAST_COLORS = {
     "lama": dict(label="Lama", value=(0.42, 0.70), sat=0.75, dust=0.80, dust_col=(0.11, 0.085, 0.060),
                  ground=((0.012, 0.010, 0.009), (0.035, 0.028, 0.022)), rough=(0.86, 0.10)),
 }
+# Varian kondisi (batch kondisi, 11 Des 2026). Lapisan tanah di bawah batu memakai foto AI (texture_sources/KONDISI_*,
+# dibuat seamless pada periode tile T) dan dinaikkan ke ground_z sehingga sela batu tertimbun.
+#   coat = (tebal, kekuatan): bagian bawah batu ikut berwarna tanah/lumpur; wet = pengali warna batu basah.
+COND_SRC = {"tanah": "KONDISI_BALLAST_TANAH.png", "lumpur": "KONDISI_LUMPUR.png", "rumput": "KONDISI_BALLAST_RUMPUT.png"}
+BALLAST_COLORS.update({
+    "tanah": dict(label="Bertanah", value=(0.78, 1.12), sat=0.85, dust=0.65, dust_col=(0.16, 0.126, 0.095),
+                  ground=((0.10, 0.08, 0.06), (0.17, 0.13, 0.10)), rough=(0.84, 0.10),
+                  ground_src="tanah", ground_z=0.000, coat=(0.022, 0.72), ground_rough=0.95),
+    "lumpur": dict(label="Berlumpur", value=(0.70, 1.02), sat=0.80, dust=0.55, dust_col=(0.175, 0.147, 0.114),
+                   ground=((0.12, 0.10, 0.08), (0.18, 0.15, 0.12)), rough=(0.70, 0.12),
+                   ground_src="lumpur", ground_z=0.002, coat=(0.018, 0.80), ground_rough=0.42, wet=0.82),
+    "rumput": dict(label="Berumput", value=(0.80, 1.15), sat=0.88, dust=0.50, dust_col=(0.148, 0.122, 0.078),
+                   ground=((0.10, 0.09, 0.06), (0.16, 0.15, 0.11)), rough=(0.84, 0.10),
+                   ground_src="rumput", ground_z=-0.001, coat=(0.012, 0.50), ground_rough=0.90),
+})
 # Profil penampang ballast (x, z) setengah kiri, dari kaki ke tengah. 'tinggi' = ballast penuh sampai
 # hampir setinggi bantalan dan tanggul ballast yang turun 0,7 m di bawah spline (turunkan terrain di sekitarnya).
 BALLAST_PROFILES = {
@@ -693,6 +710,17 @@ HALF_LOD1 = [(0.0, 0.159), (0.030, 0.156), (0.035, 0.145), (0.035, 0.124), (0.00
              (0.030, 0.022), (0.070, 0.011), (0.070, 0.000)]
 HALF_LOD2 = [(0.0, 0.159), (0.035, 0.152), (0.035, 0.122), (0.060, 0.000)]
 STEEL_Z = 0.140  # segmen dengan titik tengah di atas tinggi ini = baja kepala (strip mengilap)
+# Warna rel (A2, AUDIT_LANJUTAN.md): jalur roda sRGB 185-198 logam; tepi kepala oksida non-logam; badan karat
+# cokelat tua sRGB (84-90, 62-67, 54-58). Nilai dikalibrasi dengan mengukur atlas hasil tex_rail + compose.
+STEEL_GAIN = (2.10, 2.10, 2.13)
+STEEL_POL_MIX = 0.45
+STEEL_POL = (0.64, 0.65, 0.67)
+RUST_SAT, RUST_VAL = 0.75, 0.63
+
+def steel_arc(half):
+    """Panjang busur kepala baja (kedua sisi) pada profil setengah: segmen dengan z tengah >= STEEL_Z."""
+    full = full_profile(half)
+    return sum(math.hypot(x1 - x0, z1 - z0) for (x0, z0), (x1, z1) in zip(full, full[1:]) if (z0 + z1) / 2 >= STEEL_Z)
 
 def full_profile(half):
     left = [(-x, z) for (x, z) in reversed(half[1:])]
@@ -883,11 +911,31 @@ def build_sleeper_single():
     orient_outward(mb, start, lambda c: (0.0 if abs(c.x) < L / 2 - 1e-4 else c.x * 0.5, yc, zb + 0.08))
     return mb
 
-# ---- penambat elastis (shoulder cor + klip tipe-e + pad + insulator), berpusat di rel (x=0)
-def fast_uv(sub, yc=0.0):
-    rects = {"clip": (0.0, 0.5), "shoulder": (0.5, 0.75), "pad": (0.75, 1.0)}
-    ru = rects[sub]
-    return lambda p, n: box_uv(p, n, ru, R_FAST, 0.60, 0.30, ofs=(0.0, yc, P["RAIL_BASE"]))
+# ---- penambat elastis (shoulder cor + e-clip + pad + insulator), berpusat di rel (x=0)
+# Sub-region U di R_FAST: klip 0-0,375, shoulder 0,375-0,75, pad/insulator 0,75-0,875, lain-lain (pelat geser,
+# stretcher; baja teroksidasi non-logam) 0,875-1. Validator membaca batas yang sama.
+FAST_U = {"clip": (0.0, 0.375), "shoulder": (0.375, 0.75), "pad": (0.75, 0.875), "misc": (0.875, 1.0)}
+# Ukuran e-clip dan shoulder (AUDIT_LANJUTAN.md A2; rancangan auditor geometri bagian 12.2). Batang 19 mm
+# (Pandrol 18-20 mm, TERVERIFIKASI); posisi dan bentuk shoulder DUGAAN sampai ada foto.
+FAST = dict(BAR_R=0.0095, TOE_X=0.055, LIP=0.005, TOE_CLEAR=0.0008, CLIP_ZMAX=0.060,
+            SH_X=(0.080, 0.135), SH_Y=0.045, SH_EMBED=0.030, SH_VIS=0.015,
+            TW_X=(0.098, 0.128), TW_Y=(-0.028, 0.020), TW_TOP=0.030,
+            EYE_X=0.113, EYE_Z=0.016, EYE_R=0.0115,
+            INS_X=(0.070, 0.080), INS_Y=0.040, INS_TOP=0.018, LIP_X=(0.045, 0.072), LIP_Y=(-0.010, 0.040))
+
+def fast_uv(sub, yc=0.0, size=(0.60, 0.30)):
+    ru = FAST_U[sub]
+    return lambda p, n: box_uv(p, n, ru, R_FAST, size[0], size[1], ofs=(0.0, yc, P["RAIL_BASE"]))
+
+def rail_foot_top(ax):
+    """Tinggi atas kaki rel (relatif dasar rel) pada jarak |x| dari sumbu rel, dari profil HALF_LOD0."""
+    pts = [(x, z) for (x, z) in HALF_LOD0 if x >= 0.02 and z > 0.001]   # tanpa sisi tegak tepi kaki
+    if ax >= pts[-1][0]:
+        return pts[-1][1]
+    for (x0, z0), (x1, z1) in zip(pts, pts[1:]):
+        if x0 <= ax <= x1 and x1 > x0:
+            return z0 + (z1 - z0) * (ax - x0) / (x1 - x0)
+    return pts[0][1]
 
 def catmull(pts, per=4):
     out = []
@@ -900,8 +948,9 @@ def catmull(pts, per=4):
     out.append(Vector(pts[-1]))
     return out
 
-def add_tube(mb, path, radius, sides, ru=(0.0, 0.5)):
+def add_tube(mb, path, radius, sides, ru=None):
     """Tabung sepanjang path (frame parallel-transport). UV: U sepanjang path, V keliling."""
+    ru = ru or FAST_U["clip"]
     n = len(path)
     tans = [(path[min(i + 1, n - 1)] - path[max(i - 1, 0)]).normalized() for i in range(n)]
     ref = Vector((0, 0, 1)) if abs(tans[0].z) < 0.9 else Vector((1, 0, 0))
@@ -939,40 +988,74 @@ def add_tube(mb, path, radius, sides, ru=(0.0, 0.5)):
         if nn.dot(ref_dir) < 0:
             mb.f[fi] = tuple(reversed(mb.f[fi])); mb.uv[fi] = list(reversed(mb.uv[fi]))
 
-def eclip_path(sgn, yc, rb):
-    """Klip elastis tipe-e (pendekatan visual). sgn=+1 klip di sisi +X menekan kaki rel ke arah -X."""
-    pts = [(0.108, 0.060, 0.026), (0.108, -0.010, 0.026), (0.106, -0.050, 0.036), (0.098, -0.066, 0.052),
-           (0.086, -0.052, 0.064), (0.080, -0.015, 0.064), (0.074, 0.020, 0.052), (0.064, 0.040, 0.034)]
-    return [Vector((sgn * x, yc + y, rb + z - 0.009)) for (x, y, z) in pts]
+def eclip_points():
+    """Titik jalur e-clip (rel kiri, sisi +X; x dari sumbu rel, y dari pusat bantalan, z relatif dasar rel).
+    Kaki tengah lurus di dalam mata shoulder, lengkung luar memutari menara mata, kaki klip menekan bibir
+    insulator di atas kaki rel."""
+    F = FAST
+    z_toe = rail_foot_top(F["TOE_X"]) + F["LIP"] + F["BAR_R"] + F["TOE_CLEAR"]   # celah kecil: lengkung spline sedikit turun
+    ex, ez = F["EYE_X"], F["EYE_Z"]
+    return [(ex, -0.040, ez), (ex, 0.030, ez),
+            (0.121, 0.043, 0.021), (0.134, 0.048, 0.028),
+            (0.142, 0.026, 0.035), (0.144, 0.000, 0.040), (0.140, -0.028, 0.040),
+            (0.122, -0.047, 0.039), (0.100, -0.046, 0.037),
+            (0.084, -0.024, 0.033), (0.070, -0.010, z_toe + 0.0005),
+            (0.061, 0.002, z_toe), (F["TOE_X"], 0.014, z_toe), (F["TOE_X"], 0.030, z_toe)]
+
+ECLIP_LOD1_IDX = [0, 1, 3, 5, 7, 9, 11, 13]   # titik ujung kaki tengah tetap ada agar batang masuk ke mata
+
+def fast_xf(sgn, yc, rb):
+    """Kait transformasi rel-lokal -> mesh. Sekarang identitas + cermin sisi; dipakai nanti untuk rel miring 1:40."""
+    return lambda x, y, z: Vector((sgn * x, yc + y, rb + z))
+
+def add_box_xf(mb, xf, x0, x1, y0, y1, z0, z1, uvfn, zfn=None):
+    """Kotak lewat kait transformasi; zfn(x) opsional menggeser z bawah/atas mengikuti x (bibir insulator miring)."""
+    dz = zfn or (lambda x: 0.0)
+    c = [xf(x0, y0, z0 + dz(x0)), xf(x1, y0, z0 + dz(x1)), xf(x1, y1, z0 + dz(x1)), xf(x0, y1, z0 + dz(x0)),
+         xf(x0, y0, z1 + dz(x0)), xf(x1, y0, z1 + dz(x1)), xf(x1, y1, z1 + dz(x1)), xf(x0, y1, z1 + dz(x0))]
+    faces = [((4, 5, 6, 7), (0, 0, 1)), ((0, 1, 5, 4), (0, -1, 0)), ((1, 2, 6, 5), (1, 0, 0)),
+             ((2, 3, 7, 6), (0, 1, 0)), ((3, 0, 4, 7), (-1, 0, 0))]
+    start = len(mb.f)
+    for idx, n in faces:
+        pts = [tuple(c[i]) for i in idx]
+        mb.poly(pts, [uvfn(q, n) for q in pts], 0)
+    ctr = sum(c, Vector()) / 8
+    orient_outward(mb, start, tuple(ctr))
 
 def build_fastener_assembly(mb, yc, lod, slide=False, outer_sgn=None):
-    rb = P["RAIL_BASE"]; st = P["SLEEPER_TOP"]
+    rb = P["RAIL_BASE"]; st = P["SLEEPER_TOP"]; F = FAST
     sides = [+1, -1] if not slide else [outer_sgn]
-    U = lambda sub: fast_uv(sub, yc)
-    # pad atau pelat geser
+    U = lambda sub, size=(0.60, 0.30): fast_uv(sub, yc, size)
+    # pad (karet) atau pelat geser (baja teroksidasi, sub-region misc)
     if slide:
-        add_box(mb, -0.26, 0.26, yc - 0.0676, yc + 0.0676, st, rb, U("clip"))
+        add_box(mb, -0.26, 0.26, yc - 0.0676, yc + 0.0676, st, rb, U("misc"))
     elif lod < 2:
         add_box(mb, -0.075, 0.075, yc - 0.060, yc + 0.060, st, rb, U("pad"))   # muat di atas bantalan selebar 150 mm
     for s in sides:
-        # shoulder cor (tertanam di beton), lubang klip disederhanakan
-        x0, x1 = (0.082, 0.132) if s > 0 else (-0.132, -0.082)
+        xf = fast_xf(s, yc, rb)
+        sx = lambda a, b: (a, b) if s > 0 else (-b, -a)
+        # blok dasar shoulder cor: tertanam SH_EMBED di beton, terlihat SH_VIS
+        x0, x1 = sx(*F["SH_X"])
+        add_box(mb, x0, x1, yc - F["SH_Y"], yc + F["SH_Y"], st - F["SH_EMBED"], st + F["SH_VIS"], U("shoulder", (0.15, 0.10)))
         if lod == 2:
-            add_box(mb, x0, x1, yc - 0.05, yc + 0.05, st - 0.005, rb + 0.030, U("shoulder"))
             continue
-        add_box(mb, x0, x1, yc - 0.050, yc + 0.050, st - 0.010, rb + 0.030, U("shoulder"))
+        # menara mata shoulder
+        tx0, tx1 = sx(*F["TW_X"])
+        add_box(mb, tx0, tx1, yc + F["TW_Y"][0], yc + F["TW_Y"][1], st + F["SH_VIS"] - 0.002, rb + F["TW_TOP"], U("shoulder", (0.15, 0.10)))
+        path_rel = eclip_points()
         if lod == 0:
-            # kepala shoulder (mata klip)
-            hx0, hx1 = (x0 + 0.006, x1 - 0.006)
-            add_box(mb, hx0, hx1, yc + 0.020, yc + 0.060, rb + 0.006, rb + 0.040, U("shoulder"))  # sementara; diganti di A2
-            # insulator nilon antara kaki rel dan shoulder
-            ix0, ix1 = (0.070, 0.082) if s > 0 else (-0.082, -0.070)
-            add_box(mb, ix0, ix1, yc - 0.040, yc + 0.040, rb, rb + 0.018, U("pad"))
-        path = eclip_path(s, yc, rb)
-        if lod == 0:
-            add_tube(mb, catmull(path, 3), 0.0095, 6)
+            # mata klip: cincin pendek sepanjang y, menonjol 3 mm dari kedua muka menara
+            eye = [xf(F["EYE_X"], F["TW_Y"][0] - 0.003, F["EYE_Z"]), xf(F["EYE_X"], F["TW_Y"][1] + 0.003, F["EYE_Z"])]
+            add_tube(mb, eye, F["EYE_R"], 6, ru=FAST_U["shoulder"])
+            # insulator nilon: tiang antara kaki rel dan shoulder + bibir di atas kaki rel (di bawah kaki klip)
+            ix0, ix1 = sx(*F["INS_X"])
+            add_box(mb, ix0, ix1, yc - F["INS_Y"], yc + F["INS_Y"], rb, rb + F["INS_TOP"], U("pad"))
+            lx0, lx1 = F["LIP_X"]
+            add_box_xf(mb, xf, lx0, lx1, F["LIP_Y"][0], F["LIP_Y"][1], 0.0, F["LIP"], U("pad"),
+                       zfn=rail_foot_top)
+            add_tube(mb, catmull([xf(*q) for q in path_rel], 3), F["BAR_R"], 6)
         else:
-            add_tube(mb, catmull(path[::2] + [path[-1]], 1), 0.010, 4)
+            add_tube(mb, catmull([xf(*path_rel[i]) for i in ECLIP_LOD1_IDX], 1), F["BAR_R"], 4)
 
 def build_chairs(lod):
     mb = MB()
@@ -993,7 +1076,7 @@ def build_slidechair(side):
 
 def build_stretcher():
     mb = MB()
-    u = fast_uv("clip", -0.04)
+    u = fast_uv("misc", -0.04)
     z0 = P["RAIL_BASE"] + 0.020
     add_box(mb, -0.600, 0.600, -0.060, -0.020, z0, z0 + 0.020, u, bottom=True)
     for s in (-1, 1):
@@ -1103,8 +1186,8 @@ def stage_tex_ballast(color="standar"):
     C = coll("BAKE_BALLAST")
     rnd = random.Random(P["SEED"])
     T = P["BALLAST_TILE"]
-    verts, faces, frnd, frnd2 = [], [], [], []
-    def add_rock(center, r, rot, flat, seed_pts, rid):
+    verts, faces, frnd, frnd2, fox, foy = [], [], [], [], [], []
+    def add_rock(center, r, rot, flat, seed_pts, rid, ofs=(0.0, 0.0)):
         bm = bmesh.new()
         for (a, b, c) in seed_pts:
             bm.verts.new((a * r, b * r * 0.85, c * r * flat))
@@ -1117,7 +1200,7 @@ def stage_tex_ballast(color="standar"):
             verts.append(tuple(mat @ v.co))
         for f in bm.faces:
             faces.append(tuple(base + v.index for v in f.verts))
-            frnd.append(rid[0]); frnd2.append(rid[1])
+            frnd.append(rid[0]); frnd2.append(rid[1]); fox.append(ofs[0]); foy.append(ofs[1])
         bm.free()
     def seedpts(rr):
         pts = []
@@ -1141,15 +1224,18 @@ def stage_tex_ballast(color="standar"):
             for dy in (-1, 0, 1):
                 cc = c + Vector((dx * T, dy * T, 0))
                 if -0.05 < cc.x < T + 0.05 and -0.05 < cc.y < T + 0.05:
-                    add_rock(cc, r, rot, fl, sp, rid)
-    # tanah/debu di bawah batu
+                    add_rock(cc, r, rot, fl, sp, rid, (dx * T, dy * T))   # geseran salinan: warna diambil dari posisi asli
+    # tanah/debu di bawah batu (varian kondisi: dinaikkan ke ground_z agar sela batu tertimbun)
+    gz = CP.get("ground_z", -0.024)
     b = len(verts)
-    verts += [(-0.1, -0.1, -0.024), (T + 0.1, -0.1, -0.024), (T + 0.1, T + 0.1, -0.024), (-0.1, T + 0.1, -0.024)]
-    faces.append((b, b + 1, b + 2, b + 3)); frnd.append(-1.0); frnd2.append(0.0)
+    verts += [(-0.1, -0.1, gz), (T + 0.1, -0.1, gz), (T + 0.1, T + 0.1, gz), (-0.1, T + 0.1, gz)]
+    faces.append((b, b + 1, b + 2, b + 3)); frnd.append(-1.0); frnd2.append(0.0); fox.append(0.0); foy.append(0.0)
     me = bpy.data.meshes.new("ballast_hp")
     me.from_pydata(verts, [], faces)
     a1 = me.attributes.new("rnd", "FLOAT", "FACE"); a1.data.foreach_set("value", frnd)
     a2 = me.attributes.new("rnd2", "FLOAT", "FACE"); a2.data.foreach_set("value", frnd2)
+    a3 = me.attributes.new("ox", "FLOAT", "FACE"); a3.data.foreach_set("value", fox)
+    a4 = me.attributes.new("oy", "FLOAT", "FACE"); a4.data.foreach_set("value", foy)
     me.validate(); me.update()
     hp = bpy.data.objects.new("ballast_hp", me); C.objects.link(hp)
     log(f"ballast high-poly: {len(rocks)} batu dasar, {len(faces)} face")
@@ -1160,7 +1246,13 @@ def stage_tex_ballast(color="standar"):
     nrmw = nb.n("ShaderNodeNewGeometry").outputs["Normal"]
     at = nb.n("ShaderNodeAttribute", attribute_name="rnd").outputs["Fac"]
     at2 = nb.n("ShaderNodeAttribute", attribute_name="rnd2").outputs["Fac"]
-    px, py, pz = nb.sep(pos)
+    # Seam tile (A3): salinan batu di tepi (+-T) mengambil warna dan noise dari posisi batu ASLI (pos - geseran),
+    # sehingga tepi kiri/kanan dan atas/bawah tile identik.
+    ox = nb.n("ShaderNodeAttribute", attribute_name="ox").outputs["Fac"]
+    oy = nb.n("ShaderNodeAttribute", attribute_name="oy").outputs["Fac"]
+    px0, py0, pz = nb.sep(pos)
+    px, py = nb.m("SUBTRACT", px0, ox), nb.m("SUBTRACT", py0, oy)
+    pos = nb.xyz(px, py, pz)
     uvv = nb.xyz(nb.m("ADD", nb.m("DIVIDE", px, 1.25), nb.m("MULTIPLY", at, 7.31)), nb.m("ADD", nb.m("DIVIDE", py, 1.25), nb.m("MULTIPLY", at2, 5.17)), 0.0)
     col = nb.tex(img, uvv)
     hs = nb.n("ShaderNodeHueSaturation")
@@ -1173,12 +1265,31 @@ def stage_tex_ballast(color="standar"):
     dust_f = nb.m("MULTIPLY", nb.smooth(nzz, 0.3, 0.95), nb.smooth(nz, 0.55, 0.75))
     dust = nb.rgb(CP["dust_col"])
     rock_col = nb.mix(nb.m("MULTIPLY", dust_f, CP["dust"]), hs.outputs["Color"], dust)
-    ground = nb.mix(nb.noise(pos, 40.0, 3.0, 0.6), nb.rgb(CP["ground"][0]), nb.rgb(CP["ground"][1]))
+    # tanah: noise 4D periodik di X dan Y (lingkaran per sumbu) agar tile tanpa sambungan
+    Rg = 40.0 * T / (2 * math.pi)
+    ax_, ay_ = nb.m("MULTIPLY", px, 2 * math.pi / T), nb.m("MULTIPLY", py, 2 * math.pi / T)
+    gn = nb.n("ShaderNodeTexNoise"); gn.noise_dimensions = "4D"
+    nb.L(nb.xyz(nb.m("MULTIPLY", nb.m("COSINE", ax_), Rg), nb.m("MULTIPLY", nb.m("SINE", ax_), Rg), nb.m("MULTIPLY", nb.m("COSINE", ay_), Rg)), gn.inputs["Vector"])
+    nb.L(nb.m("MULTIPLY", nb.m("SINE", ay_), Rg), gn.inputs["W"])
+    gn.inputs["Scale"].default_value = 1.0; gn.inputs["Detail"].default_value = 3.0; gn.inputs["Roughness"].default_value = 0.6
+    ground = nb.mix(gn.outputs["Fac"], nb.rgb(CP["ground"][0]), nb.rgb(CP["ground"][1]))
+    coat = None
+    if CP.get("ground_src"):
+        # foto AI seamless, satu periode = satu tile T; batu salinan tepi memakai pos - geseran (sama dengan warna batu)
+        gcol = nb.tex(cond_ground_image(CP["ground_src"]), nb.xyz(nb.m("DIVIDE", px, T), nb.m("DIVIDE", py, T), 0.0))
+        ground = gcol
+        band, strength = CP["coat"]
+        coat = nb.m("MULTIPLY", nb.m("SUBTRACT", 1.0, nb.smooth(pz, gz, gz + band)), strength)
+        if CP.get("wet"):
+            rock_col = nb.cmul(rock_col, nb.rgb((CP["wet"],) * 3))
+        rock_col = nb.mix(coat, rock_col, gcol)
     is_ground = nb.m("LESS_THAN", at, -0.5)
     alb = nb.mix(is_ground, rock_col, ground)
     fine = nb.noise(pos, 260.0, 3.0, 0.6)
     rough = nb.m("ADD", CP["rough"][0], nb.m("MULTIPLY", fine, CP["rough"][1]))
-    rough = nb.lerp(is_ground, rough, 0.95)
+    if coat is not None:
+        rough = nb.lerp(coat, rough, CP.get("ground_rough", 0.95))
+    rough = nb.lerp(is_ground, rough, CP.get("ground_rough", 0.95))
     height = nb.remap(pz, -0.025, 0.045, 0.0, 1.0)
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25; bump.inputs["Distance"].default_value = 0.0008
     nb.L(fine, bump.inputs["Height"])
@@ -1215,6 +1326,43 @@ def stage_tex_ballast(color="standar"):
 def ballast_npz(color):
     return "ballast_bake.npz" if color == "standar" else f"ballast_bake_{color}.npz"
 
+def make_seamless(a, frac=0.30):
+    """Tile tanpa sambungan: dua lintasan (U lalu V), gambar dicampur dengan salinannya yang digeser setengah
+    periode. Di tepi dipakai salinan (tepinya bersambung), di tengah gambar asli. Kontras zona campur dijaga."""
+    out = a.astype(np.float32)
+    mean = out.reshape(-1, out.shape[-1]).mean(0)
+    for axis in (1, 0):
+        n = out.shape[axis]
+        t = np.arange(n) / (n - 1)
+        w = sstep(np.minimum(t, 1 - t), 0.0, frac)
+        shape = [1] * out.ndim; shape[axis] = n
+        w = w.reshape(shape).astype(np.float32)
+        b = np.roll(out, n // 2, axis=axis)
+        k = np.sqrt(w ** 2 + (1 - w) ** 2)
+        out = ((out - mean) * w + (b - mean) * (1 - w)) / k + mean
+    return np.clip(out, 0.0, 1.0)
+
+def load_photo_lin(path, w=None, h=None):
+    """Foto sRGB -> array linear (H, W, 3), baris 0 = bawah (konvensi Blender). Bila w/h diberikan, diskalakan."""
+    im = bpy.data.images.load(path, check_existing=False)
+    im.colorspace_settings.name = "Non-Color"
+    if w and h:
+        im.scale(w, h)
+    a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
+    im.pixels.foreach_get(a)
+    a = a.reshape(im.size[1], im.size[0], 4)[..., :3]
+    bpy.data.images.remove(im)
+    return srgb_to_lin(a.astype(np.float64)).astype(np.float32)
+
+def cond_ground_image(key):
+    """Lapisan tanah varian kondisi: foto AI -> 2048 px, seamless, linear (gambar float Non-Color)."""
+    name = "cond_ground_" + key
+    im = bpy.data.images.get(name)
+    if im is None:
+        arr = make_seamless(load_photo_lin(os.path.join(TEXSRC, COND_SRC[key]), P["TEX"], P["TEX"]))
+        im = np_to_img(name, arr)
+    return im
+
 # ---------------------------------------------------------------------------------------------
 # TAHAP 2: region atlas rel (baja, karat, beton, penambat) dari material procedural + foto pengguna
 # ---------------------------------------------------------------------------------------------
@@ -1224,43 +1372,89 @@ def region_plane(name, rect_v, mat, C):
     mb.poly(pts, [(0.0, rect_v[0]), (1.0, rect_v[0]), (1.0, rect_v[1]), (0.0, rect_v[1])])
     return mb.build(name, [mat], C, merge=False)
 
-def mat_steel():
-    m, nb = new_mat("rg_steel")
+RAIL_COND_SRC = {"karat": "KONDISI_REL_KARAT.png", "baru": "KONDISI_REL_BARU.png"}
+
+def mat_steel_karat():
+    """Kepala rel jalur jarang dipakai: karat penuh tanpa jalur roda mengilap (non-logam)."""
+    m, nb = new_mat("rg_steel_karat")
+    u, v, _ = nb.sep(nb.coords("Object"))
+    rk = load_src(os.path.join(TEXSRC, RAIL_COND_SRC["karat"]), "src_rail_karat")
+    UL, VL = P["U_RAIL"], 0.10
+    col = nb.img_seamless_u(rk, u, v, 4.0, 0.25)
+    hs = nb.n("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = 0.90; hs.inputs["Value"].default_value = 0.80
+    nb.L(col, hs.inputs["Color"]); col = hs.outputs["Color"]
+    oxn = nb.noise(nb.periodic_u(u, v, 25.0, 60.0, UL, VL), 1.0, 4.0, 0.6)
+    pit = nb.noise(nb.periodic_u(u, v, 300.0, 300.0, UL, VL), 1.0, 5.0, 0.6)
+    arc = steel_arc(HALF_LOD0)
+    th0 = P["RUNBAND_W"] / 2 / arc; th1 = th0 + P["RUNBAND_FADE"] * 4 / arc
+    run = nb.m("SUBTRACT", 1.0, nb.smooth(nb.m("ABSOLUTE", nb.m("SUBTRACT", v, 0.5)), th0, th1))
+    # bekas jalur roda: oksida cokelat tua yang lebih halus
+    alb = nb.mix(nb.m("MULTIPLY", run, 0.35), col, nb.rgb((0.085, 0.052, 0.034)))
+    alb = nb.cmul(alb, nb.mix(oxn, nb.rgb((0.88, 0.88, 0.88)), nb.rgb((1.08, 1.06, 1.04))))
+    rough = nb.lerp(run, nb.m("ADD", 0.72, nb.m("MULTIPLY", pit, 0.16)), 0.62)
+    height = nb.m("ADD", nb.m("MULTIPLY", pit, 0.6), nb.m("MULTIPLY", oxn, 0.2))
+    bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.30; bump.inputs["Distance"].default_value = 0.0008
+    nb.L(height, bump.inputs["Height"])
+    nb.setup_passes(alb, rough, 0.0, height=height, normal=bump.outputs["Normal"])
+    return m
+
+def mat_steel(cond=None):
+    if cond == "karat":
+        return mat_steel_karat()
+    m, nb = new_mat("rg_steel" + (f"_{cond}" if cond else ""))
     u, v, _ = nb.sep(nb.coords("Object"))
     steel = load_src(SRC_STEEL, "src_steel"); rust = load_src(SRC_RUST, "src_rust")
     UL, VL = P["U_RAIL"], 0.10
     base = nb.img_seamless_u(steel, u, v, 2.0, 0.10, swap=True)
-    base_b = nb.cmul(base, nb.rgb((1.55, 1.55, 1.58)))
-    pol = nb.mix(0.35, base_b, nb.rgb((0.60, 0.605, 0.615)))
+    base_b = nb.cmul(base, nb.rgb(STEEL_GAIN))
+    pol = nb.mix(STEEL_POL_MIX, base_b, nb.rgb(STEEL_POL))
     scr = nb.noise(nb.periodic_u(u, v, 3.0, 1600.0, UL, VL), 1.0, 6.0, 0.55)
     oxn = nb.noise(nb.periodic_u(u, v, 25.0, 60.0, UL, VL), 1.0, 4.0, 0.6)
     rustc = nb.img_seamless_u(rust, u, v, 4.0, 0.2)
-    run = nb.m("SUBTRACT", 1.0, nb.smooth(nb.m("ABSOLUTE", nb.m("SUBTRACT", v, 0.5)), 0.26, 0.40))
+    arc = steel_arc(HALF_LOD0)
+    th0 = P["RUNBAND_W"] / 2 / arc; th1 = th0 + P["RUNBAND_FADE"] / arc
+    run = nb.m("SUBTRACT", 1.0, nb.smooth(nb.m("ABSOLUTE", nb.m("SUBTRACT", v, 0.5)), th0, th1))
     pol2 = nb.cmul(pol, nb.mix(scr, nb.rgb((0.90, 0.90, 0.90)), nb.rgb((1.06, 1.06, 1.06))))
-    edge = nb.mix(nb.smooth(oxn, 0.4, 0.65), nb.cmul(base, nb.rgb((0.55, 0.55, 0.57))), nb.cmul(rustc, nb.rgb((0.75, 0.75, 0.75))))
+    # tepi kepala di luar jalur roda: oksida/kotoran (non-logam), sedikit karat
+    oxc = nb.mix(nb.m("MULTIPLY", oxn, 0.5), nb.rgb((0.090, 0.080, 0.072)), nb.rgb((0.120, 0.106, 0.096)))
+    edge = nb.mix(nb.m("MULTIPLY", nb.smooth(oxn, 0.45, 0.70), 0.25), oxc, nb.cmul(rustc, nb.rgb((0.55, 0.50, 0.48))))
+    if cond == "baru":   # rel baru: tepi kepala masih berkulit gilas (mill scale) biru-kelabu, bukan oksida/karat
+        mill = nb.img_seamless_u(load_src(os.path.join(TEXSRC, RAIL_COND_SRC["baru"]), "src_rail_baru"), u, v, 4.0, 0.2)
+        edge = nb.cmul(mill, nb.rgb((1.05, 1.05, 1.05)))
     alb = nb.mix(run, edge, pol2)
-    rough = nb.lerp(run, nb.m("ADD", 0.50, nb.m("MULTIPLY", oxn, 0.25)), nb.m("ADD", 0.16, nb.m("MULTIPLY", scr, 0.12)))
-    metal_edge = nb.m("SUBTRACT", 0.85, nb.m("MULTIPLY", nb.smooth(oxn, 0.4, 0.65), 0.85))
-    metal = nb.lerp(run, metal_edge, 1.0)
+    rough = nb.lerp(run, nb.m("ADD", 0.55, nb.m("MULTIPLY", oxn, 0.17)), nb.m("ADD", 0.18, nb.m("MULTIPLY", scr, 0.10)))
+    metal = nb.m("GREATER_THAN", run, 0.5)   # biner: jalur roda logam, oksida di tepi non-logam
     height = nb.m("ADD", nb.m("MULTIPLY", scr, 0.5), nb.m("MULTIPLY", oxn, 0.2))
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.12; bump.inputs["Distance"].default_value = 0.0004
     nb.L(height, bump.inputs["Height"])
     nb.setup_passes(alb, rough, metal, height=height, normal=bump.outputs["Normal"])
     return m
 
-def mat_rust():
-    m, nb = new_mat("rg_rust")
+RUST_COND = {None: (0.0, RUST_SAT, RUST_VAL, 0.45, (0.74, 0.18)),      # (bintik karat, sat, val, debu kaki, rough)
+             "karat": (0.0, 0.95, 0.90, 0.45, (0.80, 0.15)),            # karat tebal mengelupas
+             "baru": (0.22, 1.00, 1.05, 0.20, (0.55, 0.12))}            # kulit gilas + bintik karat tipis
+
+def mat_rust(cond=None):
+    m, nb = new_mat("rg_rust" + (f"_{cond}" if cond else ""))
     u, v, _ = nb.sep(nb.coords("Object"))
     rust = load_src(SRC_RUST, "src_rust")
+    src = load_src(os.path.join(TEXSRC, RAIL_COND_SRC[cond]), "src_rail_" + cond) if cond else rust
+    spots_k, sat, val, dust_k, rgh = RUST_COND[cond]
     UL, VL = P["U_RAIL"], 0.40
-    col = nb.img_seamless_u(rust, u, v, 2.0, 0.40)
+    col = nb.img_seamless_u(src, u, v, 2.0, 0.40)
+    hs = nb.n("ShaderNodeHueSaturation")   # karat jalur aktif: cokelat tua, saturasi lebih rendah
+    hs.inputs["Saturation"].default_value = sat; hs.inputs["Value"].default_value = val
+    nb.L(col, hs.inputs["Color"]); col = hs.outputs["Color"]
     big = nb.noise(nb.periodic_u(u, v, 1.5, 6.0, UL, VL), 1.0, 3.0, 0.5)
     pit = nb.noise(nb.periodic_u(u, v, 350.0, 350.0, UL, VL), 1.0, 5.0, 0.6)
     footd = nb.m("SUBTRACT", 1.0, nb.smooth(nb.m("MINIMUM", v, nb.m("SUBTRACT", 1.0, v)), 0.02, 0.16))
     dust = nb.rgb((0.20, 0.155, 0.11))
     col2 = nb.cmul(col, nb.mix(big, nb.rgb((0.82, 0.82, 0.82)), nb.rgb((1.08, 1.04, 1.0))))
-    alb = nb.mix(nb.m("MULTIPLY", footd, 0.45), col2, dust)
-    rough = nb.m("ADD", 0.74, nb.m("MULTIPLY", pit, 0.18))
+    if spots_k:
+        spots = nb.m("MULTIPLY", nb.smooth(pit, 0.62, 0.78), spots_k)
+        col2 = nb.mix(spots, col2, nb.cmul(nb.img_seamless_u(rust, u, v, 4.0, 0.40), nb.rgb((0.9, 0.8, 0.75))))
+    alb = nb.mix(nb.m("MULTIPLY", footd, dust_k), col2, dust)
+    rough = nb.m("ADD", rgh[0], nb.m("MULTIPLY", pit, rgh[1]))
     height = nb.m("ADD", nb.m("MULTIPLY", pit, 0.6), nb.m("MULTIPLY", big, 0.2))
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.35; bump.inputs["Distance"].default_value = 0.0008
     nb.L(height, bump.inputs["Height"])
@@ -1288,29 +1482,33 @@ def mat_concrete():
     return m
 
 def mat_fastener():
+    """Region penambat. Semua non-logam (metallic 0): klip baja berlapis oksida gelap, shoulder besi cor berkarat,
+    pad karet / insulator nilon, pelat geser dan stretcher baja teroksidasi. Batas U = FAST_U."""
     m, nb = new_mat("rg_fastener")
     u, v, _ = nb.sep(nb.coords("Object"))
     rust = load_src(SRC_RUST, "src_rust")
     pv = nb.xyz(nb.m("MULTIPLY", u, 0.5), nb.m("MULTIPLY", v, 0.12), 0.0)
     rc = nb.tex(rust, nb.xyz(nb.m("MULTIPLY", u, 1.3), nb.m("MULTIPLY", v, 0.4), 0.0))
+    rc_d = nb.mix(0.45, rc, nb.rgb((0.30, 0.30, 0.30)), "SATURATION")   # karat dikurangi saturasinya
     n1 = nb.noise(pv, 30.0, 4.0, 0.6)
     fine = nb.noise(pv, 300.0, 3.0, 0.6)
-    is_clip = nb.m("LESS_THAN", u, 0.5)
-    is_pad = nb.m("GREATER_THAN", u, 0.75)
+    is_sh = nb.m("GREATER_THAN", u, FAST_U["shoulder"][0])
+    is_pad = nb.m("GREATER_THAN", u, FAST_U["pad"][0])
+    is_misc = nb.m("GREATER_THAN", u, FAST_U["misc"][0])
     rmask = nb.smooth(n1, 0.52, 0.68)
-    clip_c = nb.mix(rmask, nb.rgb((0.045, 0.048, 0.052)), nb.cmul(rc, nb.rgb((0.7, 0.7, 0.7))))
-    sh_c = nb.mix(0.55, nb.rgb((0.07, 0.065, 0.06)), nb.cmul(rc, nb.rgb((0.55, 0.55, 0.55))))
-    pad_c = nb.mix(fine, nb.rgb((0.018, 0.018, 0.019)), nb.rgb((0.035, 0.034, 0.033)))
-    alb = nb.mix(is_pad, nb.mix(is_clip, sh_c, clip_c), pad_c)
-    r_clip = nb.lerp(rmask, 0.42, 0.85)
-    r_sh = nb.m("ADD", 0.72, nb.m("MULTIPLY", fine, 0.15))
-    rough = nb.lerp(is_pad, nb.lerp(is_clip, r_sh, r_clip), 0.72)
-    m_clip = nb.lerp(rmask, 0.80, 0.0)
-    metal = nb.lerp(is_pad, nb.lerp(is_clip, 0.12, m_clip), 0.0)
+    clip_c = nb.mix(nb.m("MULTIPLY", rmask, 0.6), nb.rgb((0.046, 0.047, 0.050)), nb.cmul(rc_d, nb.rgb((0.30, 0.25, 0.22))))
+    sh_c = nb.mix(0.45, nb.rgb((0.066, 0.050, 0.044)), nb.cmul(rc_d, nb.rgb((0.32, 0.30, 0.29))))
+    pad_c = nb.mix(fine, nb.rgb((0.020, 0.020, 0.021)), nb.rgb((0.033, 0.032, 0.031)))
+    misc_c = nb.mix(nb.m("MULTIPLY", rmask, 0.5), nb.rgb((0.060, 0.057, 0.054)), nb.cmul(rc_d, nb.rgb((0.30, 0.27, 0.25))))
+    alb = nb.mix(is_misc, nb.mix(is_pad, nb.mix(is_sh, clip_c, sh_c), pad_c), misc_c)
+    r_clip = nb.lerp(rmask, 0.55, 0.80)
+    r_sh = nb.m("ADD", 0.80, nb.m("MULTIPLY", fine, 0.08))
+    r_misc = nb.lerp(rmask, 0.62, 0.82)
+    rough = nb.lerp(is_misc, nb.lerp(is_pad, nb.lerp(is_sh, r_clip, r_sh), 0.72), r_misc)
     height = nb.m("ADD", nb.m("MULTIPLY", fine, 0.5), nb.m("MULTIPLY", rmask, 0.3))
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25; bump.inputs["Distance"].default_value = 0.0006
     nb.L(height, bump.inputs["Height"])
-    nb.setup_passes(alb, rough, metal, height=height, normal=bump.outputs["Normal"])
+    nb.setup_passes(alb, rough, 0.0, height=height, normal=bump.outputs["Normal"])
     return m
 
 def stage_tex_rail():
@@ -1337,6 +1535,35 @@ def stage_tex_rail():
     out["normal"] = img_to_np(im)
     np.savez_compressed(os.path.join(WORK, "rail_regions.npz"), **{k: v.astype(np.float16) for k, v in out.items()})
     log("region rel disimpan")
+
+RAIL_COND = ("karat", "baru")
+
+def stage_tex_rail_cond():
+    """Region baja (kepala) dan karat (badan/kaki) untuk rel berkarat dan rel baru. Region lain disalin dari
+    rail_regions.npz. Hasil: work/rail_regions_<kondisi>.npz (sumber atlas pustaka rel dan strip LOD jauh)."""
+    S = P["TEX"]
+    for cond in RAIL_COND:
+        log("== tex_rail_cond", cond)
+        clear_collection("BAKE_RAIL"); purge()
+        C = coll("BAKE_RAIL")
+        planes = [region_plane("rg_plane_steel", R_STEEL, mat_steel(cond), C),
+                  region_plane("rg_plane_rust", R_RUST, mat_rust(cond), C)]
+        isolate("BAKE_RAIL")
+        rr = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "rail_regions.npz")).items()}
+        r0 = int(R_RUST[0] * S)
+        for pas in ("albedo", "rough", "metal", "height"):
+            for o in planes:
+                NBS[o.material_slots[0].material.name].set_pass(pas)
+            im = img_new("bk_railc_" + pas, S, color=(0, 0, 0, 1))
+            bake("EMIT", planes, (), im, samples=8, margin=0, clear=True)
+            rr[pas][r0:] = img_to_np(im)[r0:]
+        for o in planes:
+            NBS[o.material_slots[0].material.name].set_pass("normal")
+        im = img_new("bk_railc_normal", S, color=(0.5, 0.5, 1, 1))
+        bake("NORMAL", planes, (), im, samples=8, margin=0, clear=True)
+        rr["normal"][r0:] = img_to_np(im)[r0:]
+        np.savez_compressed(os.path.join(WORK, f"rail_regions_{cond}.npz"), **{k: v.astype(np.float16) for k, v in rr.items()})
+    log("region rel kondisi disimpan")
 
 # ---------------------------------------------------------------------------------------------
 # TAHAP 3: geometri ekspor
@@ -1428,13 +1655,16 @@ def sampler_material(name, imgs, ballast=False):
     nb.setup_passes(a, rough, metal, normal=nm.outputs["Normal"])
     return m
 
+FAR_METAL_CUT = 0.75
+
 def stage_tex_far(color=None):
     """color=None: strip di region R_FAR atlas rel (paket utama). color=<varian>: tekstur far 2048x512 sendiri."""
     log("== tex_far", color or "")
     clear_collection("BAKE_FAR"); purge()
     C = coll("BAKE_FAR")
-    rr = np.load(os.path.join(WORK, "rail_regions.npz"))
-    bb = np.load(os.path.join(WORK, ballast_npz(color or "standar")))
+    rrf, bcol = FAR_SRC.get(color, ("rail_regions.npz", color or "standar"))
+    rr = np.load(os.path.join(WORK, rrf))
+    bb = np.load(os.path.join(WORK, ballast_npz(bcol)))
     def f32(a): return a.astype(np.float32)
     rimgs = {k: np_to_img("smp_rail_" + k, f32(rr[k])) for k in ("albedo", "rough", "metal", "normal")}
     bal_param = np.zeros_like(f32(bb["rough"])); bal_param[..., 1] = f32(bb["rough"])[..., 0]; bal_param[..., 3] = 1
@@ -1489,6 +1719,7 @@ def stage_tex_far(color=None):
     im = img_new("bk_far_ao", S, color=(1, 1, 1, 1), height=FHGT)
     bake("AO", [tgt], srcs, im, samples=64, margin=0, extrusion=0.45, maxdist=0.9, clear=True)
     res["ao"] = img_to_np(im)
+    res["metal"] = (res["metal"] >= FAR_METAL_CUT).astype(np.float32)   # biner: piksel campuran tepi rel jadi non-logam
     np.savez_compressed(os.path.join(WORK, f"far_{color}.npz" if color else "far_strip.npz"), **{k: v.astype(np.float16) for k, v in res.items()})
     log("strip LOD jauh disimpan")
 
@@ -1504,14 +1735,16 @@ def box_blur_wrap(a, r):
         out = acc / (2 * r + 1)
     return out
 
-def stage_compose():
-    log("== compose")
+RAIL_TX = {
+    "rail_albedo": ["Primary=" + TEXNAMES["rail_albedo"], "Tile=st", "UsageHint=albedo"],
+    "rail_normal": ["Primary=" + TEXNAMES["rail_normal"], "Tile=st", "NormalMapHint=normalmap", "UsageHint=normal"],
+    "rail_param": ["Primary=" + TEXNAMES["rail_param"], "Alpha=" + TEXNAMES["rail_param"], "Tile=st", "UsageHint=parameter"],
+}
+
+def write_rail_atlas(rr, ff, folder):
+    """Atlas rel (albedo/normal/parameters + texture.txt) dari region rel + strip LOD jauh ke folder aset."""
     S = P["TEX"]
-    rr = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "rail_regions.npz")).items()}
-    ff = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "far_strip.npz")).items()}
-    bb = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "ballast_bake.npz")).items()}
     far_rows = slice(0, int(R_FAR[1] * S))  # baris bawah (konvensi Blender)
-    # --- rel
     alb = rr["albedo"][..., :3].copy()
     rough = rr["rough"][..., 0].copy()
     metal = rr["metal"][..., 0].copy()
@@ -1524,16 +1757,28 @@ def stage_compose():
     metal[far_rows] = ff["metal"][far_rows, :, 0]
     nrm[far_rows] = ff["normal"][far_rows, :, :3]
     ao[far_rows] = np.clip(0.30 + 0.70 * ff["ao"][far_rows, :, 0], 0, 1)
-    def u8(a): return np.clip(np.round(a * 255.0), 0, 255).astype(np.uint8)
-    def top(a): return np.flipud(a)
-    write_png(os.path.join(LIB, TEXNAMES["rail_albedo"]), top(u8(to_srgb(alb))))
-    write_png(os.path.join(LIB, TEXNAMES["rail_normal"]), top(u8(nrm)))
+    write_png(os.path.join(folder, TEXNAMES["rail_albedo"]), _top(_u8(to_srgb(alb))))
+    write_png(os.path.join(folder, TEXNAMES["rail_normal"]), _top(_u8(nrm)))
     par = np.zeros((S, S, 4), np.float32)
     par[..., 0] = 0.0                  # R emissive = 0
     par[..., 1] = np.clip(rough, 0.04, 1.0)  # G roughness
     par[..., 2] = ao                   # B ambient occlusion
     par[..., 3] = np.clip(metal, 0, 1)  # A metallic
-    write_png(os.path.join(LIB, TEXNAMES["rail_param"]), top(u8(par)))
+    write_png(os.path.join(folder, TEXNAMES["rail_param"]), _top(_u8(par)))
+    for k, lines in RAIL_TX.items():
+        with open(os.path.join(folder, TEXNAMES[k].replace(".png", ".texture.txt")), "w", newline="\r\n") as f:
+            f.write("\n".join(lines) + "\n")
+
+def stage_compose():
+    log("== compose")
+    S = P["TEX"]
+    rr = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "rail_regions.npz")).items()}
+    ff = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "far_strip.npz")).items()}
+    bb = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "ballast_bake.npz")).items()}
+    # --- rel
+    write_rail_atlas(rr, ff, LIB)
+    def u8(a): return np.clip(np.round(a * 255.0), 0, 255).astype(np.uint8)
+    def top(a): return np.flipud(a)
     # --- ballast
     balb = bb["albedo"][..., :3]
     bn = bb["normal"][..., :3]
@@ -1548,9 +1793,6 @@ def stage_compose():
     write_png(os.path.join(LIB, TEXNAMES["ballast_param"]), top(u8(bp)))
     # texture.txt (format Trainz, mengikuti contoh resmi + UsageHint)
     tx = {
-        "rail_albedo": ["Primary=" + TEXNAMES["rail_albedo"], "Tile=st", "UsageHint=albedo"],
-        "rail_normal": ["Primary=" + TEXNAMES["rail_normal"], "Tile=st", "NormalMapHint=normalmap", "UsageHint=normal"],
-        "rail_param": ["Primary=" + TEXNAMES["rail_param"], "Alpha=" + TEXNAMES["rail_param"], "Tile=st", "UsageHint=parameter"],
         "ballast_albedo": ["Primary=" + TEXNAMES["ballast_albedo"], "Tile=st", "UsageHint=albedo"],
         "ballast_normal": ["Primary=" + TEXNAMES["ballast_normal"], "Alpha=" + TEXNAMES["ballast_normal"], "Tile=st", "NormalMapHint=normalmap", "UsageHint=normal"],
         "ballast_param": ["Primary=" + TEXNAMES["ballast_param"], "Alpha=" + TEXNAMES["ballast_param"], "Tile=st", "UsageHint=parameter"],
@@ -1888,6 +2130,23 @@ THUMB = ("thumbnails", [("default", [("width", 240), ("height", 180), ("image", 
 PRIV_HIDDEN = ("privileges", [("permit-listing", 0)])
 COMMON = [("trainz-build", "4.6"), ("category-class", '"TR"'), ("category-region", '"ID"'), ("category-era", '"1980s;1990s;2000s;2010s;2020s"')]
 
+def rail_spline_cfg(side, folder, libf="ID_1067_MeshLibrary"):
+    """Config spline rel (kind procedural-track, rail-left/right) dengan mesh dari pustaka libf."""
+    top = header(folder, "procedural-track", [("istrack", 0)] + COMMON + [
+        ("track-type", f'"rail-{side}"'), ("rail-width", f'{P["RAIL_HEAD_W"]:.3f}'),
+        ("checkrail-body-length", f'{P["CHECKRAIL_BODY"]:.3f}'), ("wingrail-body-length", f'{P["WINGRAIL_BODY"]:.3f}'),
+        ("blade-smallest-width", f'{P["BLADE_MIN_W"]:.3f}'), ("blade-taper-length", f'{P["BLADE_TAPER"]:.3f}'),
+        ("enable-pfx-collisions", 0)])
+    k = f"rail_{side}"
+    mt = [mesh_entry(f"{k}-lod0", f"id1067_rail_{side}_lod0", lib=libf), mesh_entry(f"{k}-lod1", f"id1067_rail_{side}_lod1", lib=libf),
+          mesh_entry(f"{k}-lod2", f"id1067_rail_{side}_lod2", lib=libf),
+          mesh_entry("wingrail", f"id1067_wingrail_{side}", lib=libf), mesh_entry("checkrail", f"id1067_checkrail_{side}", lib=libf),
+          mesh_entry("blade", f"id1067_blade_{side}", [("anim", f'"id1067_blade_{side}_scene.kin"'), ("animation-loop-speed", 0.25)], lib=libf),
+          mesh_entry("blade_stretcher", "id1067_stretcher", [("anim", '"id1067_stretcher_scene.kin"'), ("animation-loop-speed", 0.25)], lib=libf)]
+    rtree = lod(dist=400, high=lod(sub=2, dist=120, high=lod(sub=2, dist=15, high=lod(mesh=f"{k}-lod0"), low=lod(mesh=f"{k}-lod1")), low=lod(mesh=f"{k}-lod2")), low=[])
+    blocks = [("mesh-table", mt), ("track", [("mesh-length", 6), ("adjust-cross-section-to-ground", 0), ("track-lod-tree", rtree)]), PRIV_HIDDEN, THUMB]
+    write_config(folder, top, blocks, [kuid(libf)])
+
 def stage_assets():
     log("== assets")
     lib = kuid("ID_1067_MeshLibrary")
@@ -1924,20 +2183,7 @@ def stage_assets():
                                                                   "ID_1067_Sleepers", "ID_1067_FastenersLeft", "ID_1067_FastenersRight")])
     # ---- Rel kiri/kanan
     for side, folder in (("left", "ID_1067_RailLeft"), ("right", "ID_1067_RailRight")):
-        top = header(folder, "procedural-track", [("istrack", 0)] + COMMON + [
-            ("track-type", f'"rail-{side}"'), ("rail-width", f'{P["RAIL_HEAD_W"]:.3f}'),
-            ("checkrail-body-length", f'{P["CHECKRAIL_BODY"]:.3f}'), ("wingrail-body-length", f'{P["WINGRAIL_BODY"]:.3f}'),
-            ("blade-smallest-width", f'{P["BLADE_MIN_W"]:.3f}'), ("blade-taper-length", f'{P["BLADE_TAPER"]:.3f}'),
-            ("enable-pfx-collisions", 0)])
-        k = f"rail_{side}"
-        mt = [mesh_entry(f"{k}-lod0", f"id1067_rail_{side}_lod0"), mesh_entry(f"{k}-lod1", f"id1067_rail_{side}_lod1"),
-              mesh_entry(f"{k}-lod2", f"id1067_rail_{side}_lod2"),
-              mesh_entry("wingrail", f"id1067_wingrail_{side}"), mesh_entry("checkrail", f"id1067_checkrail_{side}"),
-              mesh_entry("blade", f"id1067_blade_{side}", [("anim", f'"id1067_blade_{side}_scene.kin"'), ("animation-loop-speed", 0.25)]),
-              mesh_entry("blade_stretcher", "id1067_stretcher", [("anim", '"id1067_stretcher_scene.kin"'), ("animation-loop-speed", 0.25)])]
-        rtree = lod(dist=400, high=lod(sub=2, dist=120, high=lod(sub=2, dist=15, high=lod(mesh=f"{k}-lod0"), low=lod(mesh=f"{k}-lod1")), low=lod(mesh=f"{k}-lod2")), low=[])
-        blocks = [("mesh-table", mt), ("track", [("mesh-length", 6), ("adjust-cross-section-to-ground", 0), ("track-lod-tree", rtree)]), PRIV_HIDDEN, THUMB]
-        write_config(folder, top, blocks, [lib])
+        rail_spline_cfg(side, folder)
     # ---- Bantalan
     sp = P["SLEEPER_SPACING"]
     top = header("ID_1067_Sleepers", "procedural-track", [("istrack", 0)] + COMMON + [
@@ -1967,6 +2213,7 @@ def stage_assets():
         write_config(folder, top, blocks, [lib])
     stage_assets_extra()
     stage_assets_extra2()
+    stage_assets_cond()
     # ---- manifest
     with open(os.path.join(PKG, "asset_manifest.csv"), "w", newline="", encoding="utf-8") as f:
         wr = csv.writer(f)
@@ -2063,13 +2310,14 @@ def geo_checks_a0():
     fm = ob["id1067_fasteners_left_lod0"].data
     uvl = fm.uv_layers.active.data
     yc = -P["SLEEPER_W_BOT"] / 2
-    parts = {"clip": set(), "shoulder": set(), "pad": set()}
+    parts = {"clip": set(), "shoulder": set(), "pad": set(), "misc": set()}
     for p in fm.polygons:
         cy = sum(fm.vertices[i].co.y for i in p.vertices) / len(p.vertices)
         if not (-0.30 <= cy <= 0.01):
             continue
         u = sum(uvl[li].uv.x for li in p.loop_indices) / len(p.loop_indices)
-        parts["clip" if u < 0.5 else ("shoulder" if u < 0.75 else "pad")].update(p.vertices)
+        part = next(k for k, (u0, u1) in FAST_U.items() if u < u1 + 1e-6)
+        parts[part].update(p.vertices)
     co = lambda s: [fm.vertices[i].co for i in s]
     rail0 = ob["id1067_rail_left_lod0"].data
     foot_cache = {}
@@ -2079,10 +2327,24 @@ def geo_checks_a0():
             zs = [z for z in _section_z(rail0, k) if z < P["RAIL_BASE"] + 0.04]
             foot_cache[k] = max(zs) if zs else None
         return foot_cache[k]
-    gaps = [c.z - foot_top(abs(c.x)) for c in co(parts["clip"]) if abs(c.x) < 0.069 and foot_top(abs(c.x)) is not None]
-    allv = co(parts["clip"] | parts["shoulder"] | parts["pad"])
+    # V14: kaki klip menekan bibir insulator (bukan baja kaki rel). Atas bibir diambil dari vertex mesh.
+    F = FAST
+    lip_top = [(abs(c.x), c.z) for c in co(parts["pad"])
+               if F["LIP_X"][0] - 0.001 < abs(c.x) < F["LIP_X"][1] + 0.001 and F["LIP_Y"][0] - 0.001 < c.y - yc < F["LIP_Y"][1] + 0.001
+               and foot_top(min(abs(c.x), 0.0699)) is not None and c.z > foot_top(min(abs(c.x), 0.0699)) + 0.002]
+    gaps = []
+    if lip_top:
+        (xa, za), (xb, zb) = min(lip_top), max(lip_top)
+        lip_at = lambda ax: za + (zb - za) * (ax - xa) / (xb - xa) if xb > xa else za
+        gaps = [c.z - lip_at(abs(c.x)) for c in co(parts["clip"])
+                if xa + 0.002 < abs(c.x) < xb - 0.002 and F["LIP_Y"][0] < c.y - yc < F["LIP_Y"][1]]
+    foot_gaps = [c.z - foot_top(abs(c.x)) for c in co(parts["clip"]) if abs(c.x) < 0.069 and foot_top(abs(c.x)) is not None]
+    allv = co(parts["clip"] | parts["shoulder"] | parts["pad"] | parts["misc"])
     out["fastener"] = {
         "clip_toe_gap_m": round(min(gaps), 5) if gaps else None,
+        "clip_toe_to_rail_foot_m": round(min(foot_gaps), 5) if foot_gaps else None,
+        "lip_found": bool(lip_top),
+        "clip_outer_x_m": round(max(abs(c.x) for c in co(parts["clip"])), 5),
         "clip_top_above_sleeper_m": round(max(c.z for c in co(parts["clip"])) - P["SLEEPER_TOP"], 5),
         "shoulder_min_z": round(min(c.z for c in co(parts["shoulder"])), 5),
         "max_abs_dy_m": round(max(abs(c.y - yc) for c in allv), 5),
@@ -2116,7 +2378,7 @@ def geo_checks_a0():
     out["ballast_profiles"] = prof_out
     out["pm_rod_bottom_z"] = rod_bot
     out["params"] = {k: P[k] for k in ("GAUGE", "RAIL_TOP", "RAIL_BASE", "SLEEPER_TOP", "SLEEPER_H", "SLEEPER_H_MID",
-                                       "SLEEPER_W_TOP", "SLEEPER_W_BOT", "SLEEPER_PITCH", "SLEEPER_SPACING", "SLEEPER_LEN",
+                                       "SLEEPER_W_TOP", "SLEEPER_W_BOT", "SLEEPER_W_BOT_MID", "SLEEPER_PITCH", "SLEEPER_SPACING", "SLEEPER_LEN",
                                        "CRIB_Z", "RAIL_PIECE", "U_RAIL")}
     out["params"]["WOOD_SPACING"] = WOOD["SPACING"]
     return out
@@ -2283,14 +2545,23 @@ def mesh_stats(ob, desc):
             "uv_layers": len(me.uv_layers), "materials": [m.name for m in me.materials],
             "bbox": [round(min(xs), 4), round(min(ys), 4), round(min(zs), 4), round(max(xs), 4), round(max(ys), 4), round(max(zs), 4)]}
 
+FAR_VARIANTS = ("standar", "baru", "lama", "kotor", "tanah", "lumpur", "rumput", "relkarat", "relbaru")
+# strip LOD jauh -> (region rel, warna ballast). Default: rail_regions.npz + ballast dengan nama yang sama.
+#   kotor: bantalan dari atlas kotor (tex_extra); relkarat/relbaru/rumput: rel dari tex_rail_cond.
+FAR_SRC = {"kotor": ("rail_regions_kotor.npz", "standar"), "relkarat": ("rail_regions_karat.npz", "standar"),
+           "relbaru": ("rail_regions_baru.npz", "baru"), "rumput": ("rail_regions_karat.npz", "rumput")}
+
 def stage_tex_variants():
-    for c in ("baru", "lama"):
+    """Bake tile batu varian. Strip LOD jauh dibake di tahap tex_far_var (berikutnya di STAGES)."""
+    for c in ("baru", "lama", "tanah", "lumpur", "rumput"):
         stage_tex_ballast(c)
-    for c in ("standar", "baru", "lama"):
-        stage_tex_far(c)
 
 def var_mesh_name(c, prof, lod):
     return f"id1067v_{c}_{prof}_lod{lod}"
+
+# mesh ballast varian kondisi (profil normal): kunci -> (warna tile batu, strip LOD jauh)
+COND_BALLAST = {"tanah": ("tanah", "tanah"), "lumpur": ("lumpur", "lumpur"), "rumput": ("rumput", "rumput"),
+                "relkarat": ("standar", "relkarat"), "relbaru": ("baru", "relbaru")}
 
 def stage_variants():
     log("== variants")
@@ -2318,15 +2589,67 @@ def stage_variants():
             a = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y) < 1e-5)
             b = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y + L) < 1e-5)
             seams[nm] = (a == b and len(a) > 0)
-    for m in [x for pair in mats.values() for x in pair]:
+    # Track_BantalanKotor: ballast standar profil normal, strip LOD jauh dari atlas bantalan kotor
+    png_set_far("far_kotor.npz", VARLIB, "id1067v_far_kotor")
+    mats["kotor"] = (mats["standar"][0], pbr_material("id1067v_far_kotor.m.pbrmetal", VARLIB, "id1067v_far_kotor"))
+    for lod in (0, 1, 2):
+        nm = var_mesh_name("kotor", "normal", lod)
+        o = build_ballast(lod, "normal", far_full=True).build(nm, list(mats["kotor"]) if lod > 0 else [mats["kotor"][0]], C)
+        stats[nm] = mesh_stats(o, f"Ballast standar / profil normal LOD{lod}, strip jauh bantalan kotor")
+        L = {0: 3.0, 1: 6.0, 2: 12.0}[lod]
+        a = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y) < 1e-5)
+        b = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y + L) < 1e-5)
+        seams[nm] = (a == b and len(a) > 0)
+    # varian kondisi: tile batu dan strip LOD jauh sendiri (COND_BALLAST)
+    npng = len(colors) * 6 + 3
+    for key, (bc, fk) in COND_BALLAST.items():
+        if bc not in mats:
+            png_set_ballast(ballast_npz(bc), VARLIB, f"id1067v_ballast_{bc}")
+            mats[bc] = (pbr_material(f"id1067v_ballast_{bc}.m.pbrmetal", VARLIB, f"id1067v_ballast_{bc}"), None)
+            npng += 3
+        png_set_far(f"far_{fk}.npz", VARLIB, f"id1067v_far_{fk}")
+        npng += 3
+        mats[key] = (mats[bc][0], pbr_material(f"id1067v_far_{fk}.m.pbrmetal", VARLIB, f"id1067v_far_{fk}"))
+        for lod in (0, 1, 2):
+            nm = var_mesh_name(key, "normal", lod)
+            o = build_ballast(lod, "normal", far_full=True).build(nm, list(mats[key]) if lod > 0 else [mats[key][0]], C)
+            stats[nm] = mesh_stats(o, f"Varian kondisi {key}: ballast {BALLAST_COLORS[bc]['label']} / profil normal LOD{lod}, strip jauh {fk}")
+            L = {0: 3.0, 1: 6.0, 2: 12.0}[lod]
+            a = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y) < 1e-5)
+            b = sorted((round(v.co.x, 5), round(v.co.z, 5)) for v in o.data.vertices if abs(v.co.y + L) < 1e-5)
+            seams[nm] = (a == b and len(a) > 0)
+    allm = set(x for pair in mats.values() for x in pair if x is not None)
+    for m in allm:
         material_mode(m, "export")
     for ob in C.objects:
         export_fbx(ob, VARLIB)
-    for m in [x for pair in mats.values() for x in pair]:
+    for m in allm:
         material_mode(m, "preview")
     with open(os.path.join(WORK, "var_stats.json"), "w") as f:
         json.dump({"meshes": stats, "seams": seams}, f, indent=1)
-    log(f"variants: {len(stats)} FBX + {len(colors) * 6} PNG")
+    log(f"variants: {len(stats)} FBX + {npng} PNG")
+
+RAIL_LIB_PREFIX = ("id1067_rail_", "id1067_wingrail_", "id1067_checkrail_", "id1067_blade_", "id1067_stretcher")
+
+def stage_cond_libs():
+    """Pustaka rel kondisi: salinan byte-per-byte FBX rel/wingrail/checkrail/lidah/stretcher dari MeshLibrary
+    (FBX hanya menyebut nama file tekstur, path_mode STRIP) + atlas rel kondisi dengan nama file yang sama."""
+    log("== cond_libs")
+    names = sorted(n for n in json.load(open(os.path.join(WORK, "geo_stats.json"))) if n.startswith(RAIL_LIB_PREFIX))
+    ff = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "far_strip.npz")).items()}
+    for cond in RAIL_COND:
+        folder = os.path.join(IMPORT, RAIL_COND_ASSETS[cond][0])
+        os.makedirs(folder, exist_ok=True)
+        for f in os.listdir(folder):
+            if f.lower().endswith((".fbx", ".png", ".texture.txt")):
+                os.remove(os.path.join(folder, f))
+        for nm in names:
+            shutil.copyfile(os.path.join(LIB, nm + ".fbx"), os.path.join(folder, nm + ".fbx"))
+        rr = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, f"rail_regions_{cond}.npz")).items()}
+        write_rail_atlas(rr, ff, folder)
+    with open(os.path.join(WORK, "cond_libs.json"), "w") as f:
+        json.dump({"parts": names, "conds": list(RAIL_COND)}, f, indent=1)
+    log(f"cond_libs: {len(RAIL_COND)} pustaka x {len(names)} FBX")
 
 # =============================================================================================
 # TAMBAHAN 2: mesin wesel elektrik (pendekatan visual Siemens BSG 9) sebagai kind "mojunction"
@@ -2377,7 +2700,7 @@ def mat_pm_galv():
     galv = nb.mix(sp, nb.rgb((0.50, 0.505, 0.51)), nb.rgb((0.62, 0.625, 0.63)))
     alb = nb.mix(nb.m("MULTIPLY", dirt, 0.7), galv, nb.rgb((0.12, 0.105, 0.09)))
     rough = nb.lerp(dirt, nb.m("ADD", 0.30, nb.m("MULTIPLY", sp, 0.15)), 0.80)
-    metal = nb.lerp(nb.m("MULTIPLY", dirt, 0.9), 1.0, 0.0)
+    metal = nb.m("LESS_THAN", dirt, 0.5)   # biner: galvanis logam, kotoran non-logam
     height = nb.m("ADD", nb.m("MULTIPLY", sp, 0.2), nb.m("MULTIPLY", fine, 0.2))
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.1; bump.inputs["Distance"].default_value = 0.0003
     nb.L(height, bump.inputs["Height"])
@@ -2410,12 +2733,12 @@ def mat_pm_misc():
     is_rod = nb.m("LESS_THAN", u, 0.5)
     is_conc = nb.m("GREATER_THAN", u, 0.75)
     rmask = nb.smooth(nb.noise(pv, 18.0, 5.0, 0.6), 0.55, 0.70)
-    rod_c = nb.mix(rmask, nb.rgb((0.40, 0.40, 0.41)), nb.cmul(nb.tex(rust, pv), nb.rgb((0.7, 0.7, 0.7))))
+    rod_c = nb.mix(nb.m("GREATER_THAN", rmask, 0.5), nb.rgb((0.46, 0.46, 0.47)), nb.cmul(nb.tex(rust, pv), nb.rgb((0.7, 0.7, 0.7))))
     rub_c = nb.mix(fine, nb.rgb((0.018, 0.018, 0.019)), nb.rgb((0.04, 0.04, 0.038)))
     con_c = nb.cmul(nb.tex(conc, nb.xyz(nb.m("MULTIPLY", u, 1.5), nb.m("MULTIPLY", v, 0.4), 0.0)), nb.rgb((0.85, 0.84, 0.82)))
     alb = nb.mix(is_conc, nb.mix(is_rod, rub_c, rod_c), con_c)
     rough = nb.lerp(is_conc, nb.lerp(is_rod, 0.78, nb.lerp(rmask, 0.35, 0.85)), 0.9)
-    metal = nb.lerp(is_conc, nb.lerp(is_rod, 0.0, nb.lerp(rmask, 0.9, 0.0)), 0.0)
+    metal = nb.m("MULTIPLY", nb.m("MULTIPLY", nb.m("SUBTRACT", 1.0, is_conc), is_rod), nb.m("LESS_THAN", rmask, 0.5))  # biner
     height = nb.m("ADD", nb.m("MULTIPLY", fine, 0.5), nb.m("MULTIPLY", rmask, 0.3))
     bump = nb.n("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.25; bump.inputs["Distance"].default_value = 0.0005
     nb.L(height, bump.inputs["Height"])
@@ -2740,7 +3063,7 @@ def stage_assets_extra():
         ents.append((nm, [("mesh", f'"{tm(nm)}"'), ("auto-create", 1), ("lod-level", lv)]))
     top = header(vl, "mesh", [("trainz-build", "4.6"), ("category-class", '"HM"'), ("category-region", '"ID"'),
                  ("category-era", '"1980s;1990s;2000s;2010s;2020s"'), ("mesh-table-lod-transition-distances", "0,0,0"),
-                 ("description", '"Pustaka mesh ballast varian (warna Baru/Standar/Lama, profil normal/tinggi) untuk ID Track 1067 Concrete PBR. Tidak tampil di Surveyor."')])
+                 ("description", '"Pustaka mesh ballast varian (warna Baru/Standar/Lama, profil normal/tinggi/tertimbun, varian kondisi tanah/lumpur/rumput/rel berkarat/rel baru) untuk ID Track 1067 Concrete PBR. Tidak tampil di Surveyor."')])
     write_config(vl, top, [("mesh-table", ents), THUMB, ("privileges", [("permit-listing", 0)])], [])
     RO = P["RAIL_OFFSET"]
     for folder, c, prof, un in TRACK_VARIANTS:
@@ -2930,13 +3253,65 @@ def waveform_png(path, y, events, w=1600, h=420):
         img[h - 14:h, x] = (0, 0, 0)
     write_png(path, img)
 
+PM_AI_SRC = os.path.join(SRC, "sound_sources", "pm_throw_ai_mentah.wav")
+PM_SOUND_DUR = 4.75
+
+def process_ai_throw(path, lock_t=PM_ANIM_LOCK / 30.0, dur=PM_SOUND_DUR):
+    """Suara mesin wesel dari bahan AI: mono, resample ke 44,1 kHz (FFT, band-limited), bagian motor
+    diperpanjang (ulangan dengan crossfade equal-power, nada tetap) agar hentakan kunci jatuh di lock_t."""
+    import wave
+    with wave.open(path) as w:
+        ch, sw, sr, n = w.getnchannels(), w.getsampwidth(), w.getframerate(), w.getnframes()
+        raw = w.readframes(n)
+    if sw != 2:
+        raise RuntimeError(f"{path}: hanya PCM 16-bit yang didukung (sampwidth {sw})")
+    y = np.frombuffer(raw, "<i2").astype(np.float64).reshape(-1, ch).mean(1) / 32768.0
+    y -= y.mean()
+    if sr != PM_SR:
+        n2 = int(round(len(y) * PM_SR / sr))
+        Y = np.fft.rfft(y); Y2 = np.zeros(n2 // 2 + 1, complex); m = min(len(Y), len(Y2)); Y2[:m] = Y[:m]
+        y = np.fft.irfft(Y2, n2) * (n2 / len(y))
+        sr = PM_SR
+    hop = sr // 100
+    def env_db(x):
+        e = np.array([np.sqrt((x[i:i + hop] ** 2).mean()) for i in range(0, len(x) - hop, hop)])
+        return 20 * np.log10(e + 1e-7)
+    def hit_time(x, t0, t1):
+        d = np.diff(env_db(x)); i0, i1 = int(t0 * 100), min(int(t1 * 100), len(d))
+        return (i0 + int(np.argmax(d[i0:i1])) + 1) / 100.0
+    t_hit = hit_time(y, 1.8, 3.4)            # hentakan kunci (lonjakan energi terbesar setelah motor)
+    D = int(round((lock_t - t_hit) * sr))
+    f = int(0.06 * sr)
+    fi = np.sin(np.linspace(0, np.pi / 2, f)) ; fo = np.cos(np.linspace(0, np.pi / 2, f))
+    def splice(x1, x2):
+        return np.concatenate([x1[:-f], x1[-f:] * fo + x2[:f] * fi, x2[f:]])
+    a = int(round(min(t_hit - 0.35, 2.0) * sr))    # titik sambung: bagian motor sebelum hentakan
+    lo = int(0.45 * sr)                             # motor stabil mulai sekitar 0,45 s
+    while D > 0:
+        piece = min(D, a - lo)
+        if piece < f * 2:
+            break
+        y = splice(splice(y[:a + f], y[a - piece:a + f]), y[a:])
+        D -= piece
+    nd = int(round(dur * sr))
+    y = np.concatenate([y, np.zeros(max(0, nd - len(y)))])[:nd]
+    tail = int(0.15 * sr); y[-tail:] *= np.linspace(1, 0, tail)
+    y *= 0.89 / (np.abs(y).max() + 1e-9)            # puncak -1 dBFS
+    ev = {"relay_on": hit_time(y, 0.0, 0.4), "motor_start": 0.3, "unlock": PM_ANIM_UNLOCK / 30.0,
+          "lock": hit_time(y, 2.8, 4.2), "duration": dur, "source": "AI (diproses)", "hit_raw_s": t_hit}
+    return y, ev
+
 def stage_pm_sound():
     log("== pm_sound")
-    y, ev = synth_point_machine()
+    if os.path.exists(PM_AI_SRC):
+        y, ev = process_ai_throw(PM_AI_SRC)
+    else:
+        y, ev = synth_point_machine()
+        ev["source"] = "sintesis"
     for folder in PM_FOLDERS.values():
         write_wav_mono16(os.path.join(IMPORT, folder, PM_WAV), y)
     write_wav_mono16(os.path.join(WORK, PM_WAV), y)
-    waveform_png(os.path.join(PREV, "14_suara_mesin_wesel.png"), y, ev)
+    waveform_png(os.path.join(PREV, "14_suara_mesin_wesel.png"), y, {k: v for k, v in ev.items() if isinstance(v, (int, float)) and k != "hit_raw_s"})
     with open(os.path.join(WORK, "pm_sound.json"), "w") as f:
         json.dump({"file": PM_WAV, "sample_rate": PM_SR, "channels": 1, "bits": 16, "samples": len(y),
                    "peak_dbfs": round(20 * math.log10(np.abs(y).max()), 2), "events_s": ev}, f, indent=1)
@@ -3029,8 +3404,9 @@ def height_to_normal(hgt, k):
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     return n * 0.5 + 0.5
 
-def wood_band(h, w, tone, rng):
-    """Sisi panjang bantalan kayu tua: serat memanjang (U = panjang bantalan 2 m, V = keliling penampang 0,48 m)."""
+def wood_band(h, w, tone, rng, photo=None):
+    """Sisi panjang bantalan kayu tua: serat memanjang (U = panjang bantalan 2 m, V = keliling penampang 0,48 m).
+    photo: array linear (h, w, 3) dari foto sisi kayu; noda pelat, tanah dan retak tetap ditambahkan di atasnya."""
     fine = fnoise(h, w, 1.2, 160, rng)
     med = fnoise(h, w, 5.0, 420, rng)
     blot = fnoise(h, w, 30.0, 260, rng)
@@ -3045,20 +3421,28 @@ def wood_band(h, w, tone, rng):
     seat = seat * (0.6 + 0.4 * sstep(fnoise(h, w, 8.0, 40.0, rng), -1, 1.5))
     side_low = np.maximum(1 - sstep(t, 0.0, 0.22), sstep(t, 0.78, 1.0))  # bagian bawah sisi: kotor tanah
     soil = side_low * (0.55 + 0.45 * sstep(fnoise(h, w, 10.0, 60.0, rng), -1.2, 1.2))
-    base = np.array(tone)[None, None, :]
-    col = base * (1.0 + 0.22 * fine[..., None] + 0.14 * med[..., None] + 0.20 * blot[..., None])
-    gray = np.array([0.20, 0.19, 0.175]) * (1.0 + 0.1 * fine[..., None])          # serat yang memutih kena cuaca
-    col = col * (1 - 0.30 * sstep(med, 0.6, 1.8)[..., None]) + gray * 0.30 * sstep(med, 0.6, 1.8)[..., None]
-    col = col * (1 - 0.65 * crack[..., None])
+    if photo is not None:
+        lum = photo.mean(-1)
+        rel = lum / (box_blur_wrap(lum, 6) + 1e-4)
+        crack = np.maximum(crack * 0.25, sstep(1.0 - rel, 0.22, 0.55))   # retak = piksel jauh lebih gelap dari sekitarnya
+        col = photo * (1.0 + 0.08 * blot[..., None]) * (1 - 0.20 * crack[..., None])
+        hgt = 0.5 + np.clip(0.6 * (rel - 1.0), -0.25, 0.25) + 0.04 * med - 0.45 * crack
+    else:
+        base = np.array(tone)[None, None, :]
+        col = base * (1.0 + 0.22 * fine[..., None] + 0.14 * med[..., None] + 0.20 * blot[..., None])
+        gray = np.array([0.20, 0.19, 0.175]) * (1.0 + 0.1 * fine[..., None])          # serat yang memutih kena cuaca
+        col = col * (1 - 0.30 * sstep(med, 0.6, 1.8)[..., None]) + gray * 0.30 * sstep(med, 0.6, 1.8)[..., None]
+        col = col * (1 - 0.65 * crack[..., None])
+        hgt = 0.5 + 0.10 * fine + 0.06 * med - 0.55 * crack
     col = col * (1 - 0.45 * seat[..., None]) + np.array([0.075, 0.035, 0.018]) * 0.45 * seat[..., None]
     col = col * (1 - 0.40 * soil[..., None]) + np.array([0.085, 0.065, 0.045]) * 0.40 * soil[..., None]
-    hgt = 0.5 + 0.10 * fine + 0.06 * med - 0.55 * crack
     rough = np.clip(0.80 + 0.05 * fine + 0.10 * crack - 0.18 * seat, 0.45, 0.97)
     ao = np.clip(1.0 - 0.55 * crack - 0.06 * np.clip(-fine, 0, 2), 0.3, 1.0)
     return col, hgt, rough, ao
 
-def wood_end(h, w, rng, pith):
-    """Penampang ujung (serat cincin tahun + retak radial). U = lebar 0,22 m, V = tinggi 0,13 m."""
+def wood_end(h, w, rng, pith, photo=None):
+    """Penampang ujung (serat cincin tahun + retak radial). U = lebar 0,22 m, V = tinggi 0,13 m.
+    photo: array linear (h, w, 3) potongan foto ujung kayu (pengganti cincin procedural)."""
     y = (np.linspace(0, 1, w)[None, :] - 0.5) * WOOD["W"]
     z = np.linspace(0, 1, h)[:, None] * WOOD["H"]
     warp = fnoise(h, w, 25, 25, rng) * 0.0015
@@ -3071,6 +3455,12 @@ def wood_end(h, w, rng, pith):
     col = col * (1 - 0.7 * crack[..., None])
     edge = np.minimum(np.minimum(np.linspace(0, 1, w)[None, :], 1 - np.linspace(0, 1, w)[None, :]) * 4, 1) * \
         np.minimum(np.minimum(np.linspace(0, 1, h)[:, None], 1 - np.linspace(0, 1, h)[:, None]) * 4, 1)
+    if photo is not None:
+        lum = photo.mean(-1)
+        rel = lum / (box_blur_wrap(lum, 5) + 1e-4)
+        crack = sstep(1.0 - rel, 0.25, 0.6)
+        rings = np.clip(0.5 + 2.0 * (rel - 1.0), 0, 1)
+        col = photo.copy()
     col = col * (0.55 + 0.45 * edge[..., None])
     hgt = 0.5 + 0.08 * rings - 0.6 * crack
     rough = np.clip(0.88 + 0.06 * rings + 0.05 * crack, 0, 1)
@@ -3085,11 +3475,59 @@ def steel_region(h, w, rng):
     worn = sstep(n1 + 0.5 * n2, 1.5, 2.2)
     col = np.array([0.040, 0.036, 0.033]) * (1 - rust[..., None]) + np.array([0.13, 0.055, 0.025]) * rust[..., None]
     col = col * (0.85 + 0.15 * n2[..., None])
-    col = col * (1 - worn[..., None]) + np.array([0.42, 0.42, 0.43]) * worn[..., None]
+    col = col * (1 - worn[..., None]) + np.array([0.50, 0.50, 0.51]) * worn[..., None]   # aus: logam terang (sRGB >= 170)
     hgt = 0.5 + 0.12 * n2 + 0.10 * rust
     rough = np.clip(0.62 + 0.25 * rust - 0.40 * worn, 0.2, 1)
-    metal = np.clip(0.55 * (1 - rust) + worn, 0, 1)
+    metal = (worn > 0.5).astype(np.float64)   # biner: hanya bagian aus mengilap yang logam
     return col, hgt, rough, metal
+
+WOOD_SIDE_SRC = "KAYU_BANTALAN_SISI.png"
+WOOD_END_SRC = "KAYU_BANTALAN_UJUNG.png"
+WOOD_SIDE_LIN = 0.14     # kecerahan rata-rata linear sisi kayu (foto sRGB 126 terlalu terang untuk bantalan tua)
+WOOD_END_LIN = 0.11      # ujung serat sedikit lebih gelap dari sisi
+WOOD_SIDE_M = 1.00       # satu ulangan foto sisi = 1,0 m sepanjang bantalan (0,5 m terlihat berulang)
+WOOD_BAND_TINT = [(0.85, (1.00, 0.97, 0.92)), (1.00, (1.0, 1.0, 1.0)), (0.92, (1.03, 0.98, 0.92)), (1.10, (0.97, 0.98, 1.00))]
+
+def resize_np(a, w, h):
+    """Bilinear sederhana (H, W, C) -> (h, w, C)."""
+    H, W = a.shape[:2]
+    ys = np.clip((np.arange(h) + 0.5) * H / h - 0.5, 0, H - 1)
+    xs = np.clip((np.arange(w) + 0.5) * W / w - 0.5, 0, W - 1)
+    y0 = np.floor(ys).astype(int); x0 = np.floor(xs).astype(int)
+    y1 = np.minimum(y0 + 1, H - 1); x1 = np.minimum(x0 + 1, W - 1)
+    fy = (ys - y0)[:, None, None]; fx = (xs - x0)[None, :, None]
+    top = a[y0][:, x0] * (1 - fx) + a[y0][:, x1] * fx
+    bot = a[y1][:, x0] * (1 - fx) + a[y1][:, x1] * fx
+    return top * (1 - fy) + bot * fy
+
+def wood_photos(S):
+    """Foto kayu (AI) -> pita sisi dan 4 potongan ujung, linear, sudah diskalakan ke atlas. None bila foto tidak ada."""
+    sp, ep = os.path.join(TEXSRC, WOOD_SIDE_SRC), os.path.join(TEXSRC, WOOD_END_SRC)
+    if not (os.path.exists(sp) and os.path.exists(ep)):
+        return None
+    bh = int(round((W_BANDS[0][1] - W_BANDS[0][0]) * S))
+    tw = int(round(S * WOOD_SIDE_M / WOOD["LEN"]))                      # 1024 px = 1,0 m
+    th = int(round(bh * WOOD_SIDE_M / (WOOD["W"] + 2 * WOOD["H"])))   # 0,50 m dalam skala V (keliling sisi+atas+sisi 0,48 m)
+    tile = make_seamless(load_photo_lin(sp, tw, th))
+    tile = tile * (WOOD_SIDE_LIN / tile.mean())
+    def band(i, h):
+        g, tint = WOOD_BAND_TINT[i % 4]
+        t = np.roll(np.roll(tile, (i * 97) % th, 0), (i * 211) % tw, 1)
+        if i % 2:
+            t = t[:, ::-1]
+        rep_ = np.tile(t, (h // th + 2, S // tw + 1, 1))[:h, :S]
+        return np.clip(rep_ * g * np.array(tint)[None, None, :], 0, 1)
+    e = load_photo_lin(ep, 1024, 1024)
+    e = e * (WOOD_END_LIN / e.mean())
+    ch = int(round(1024 * WOOD["H"] / WOOD["W"]))                       # potongan rasio 22:13
+    q, eh = S // 4, int(round((W_END[1] - W_END[0]) * S))
+    ends = []
+    for k, y0 in enumerate((29, (1024 - ch) // 2, 1024 - ch - 29, (1024 - ch) // 2)):
+        c = e[y0:y0 + ch]
+        if k == 3:
+            c = c[::-1, ::-1]
+        ends.append(np.clip(resize_np(c, q, eh), 0, 1))
+    return band, ends
 
 def stage_tex_extra():
     log("== tex_extra")
@@ -3105,21 +3543,23 @@ def stage_tex_extra():
         if a_ is not None: ao[r0:r1, c0:c1] = a_
         if m_ is not None: metal[r0:r1, c0:c1] = m_
     tones = [(0.060, 0.043, 0.031), (0.115, 0.095, 0.075), (0.085, 0.058, 0.038), (0.140, 0.128, 0.112)]
+    wp = wood_photos(S)
+    log("tex_extra: kayu dari foto" if wp else "tex_extra: kayu procedural (foto kayu tidak ada)")
     for i, rect in enumerate(W_BANDS):
         h = int((rect[1] - rect[0]) * S)
-        c, h_, r_, a_ = wood_band(h, S, tones[i], rng)
+        c, h_, r_, a_ = wood_band(h, S, tones[i], rng, photo=wp[0](i, h) if wp else None)
         put(rect, c, h_, r_, a_)
     piths = [(0.03, 0.30), (-0.06, -0.12), (0.10, 0.22), (-0.02, 0.06)]
     q = S // 4
     for i in range(4):
         h = int((W_END[1] - W_END[0]) * S)
-        c, h_, r_, a_ = wood_end(h, q, rng, piths[i])
+        c, h_, r_, a_ = wood_end(h, q, rng, piths[i], photo=wp[1][i] if wp else None)
         put(W_END, c, h_, r_, a_, u0=i * q, u1=(i + 1) * q)
     h = int((W_PLATE[1] - W_PLATE[0]) * S)
     c, h_, r_, m_ = steel_region(h, S, rng)
     put(W_PLATE, c, h_, r_, m_=m_)
     h = int((W_MISC[1] - W_MISC[0]) * S)
-    c, h_, r_, a_ = wood_band(h, S, tones[1], rng)
+    c, h_, r_, a_ = wood_band(h, S, tones[1], rng, photo=wp[0](5, h) if wp else None)
     put(W_MISC, c, h_, r_, a_)
     nrm = height_to_normal(hgt, 6.0)
     par = np.zeros((S, S, 4)); par[..., 1] = rough; par[..., 2] = ao; par[..., 3] = metal
@@ -3159,6 +3599,11 @@ def stage_tex_extra():
     ralb[r0:r1, :, :3] = to_srgb(np.clip(lin, 0, 1))
     rpar[r0:r1, :, 1] = np.clip(rpar[r0:r1, :, 1] + 0.05 * dust - 0.30 * oil, 0.04, 1.0)
     rpar[r0:r1, :, 2] = np.clip(rpar[r0:r1, :, 2] * (1 - 0.15 * inner - 0.2 * oil), 0, 1)
+    # region atlas kotor dalam format rail_regions.npz (linear, baris 0 = V 0) untuk strip LOD jauh BantalanKotor
+    rr = {k: v.astype(np.float32) for k, v in np.load(os.path.join(WORK, "rail_regions.npz")).items()}
+    rr["albedo"][r0:r1, :, :3] = np.clip(lin, 0, 1)
+    rr["rough"][r0:r1, :, :3] = rpar[r0:r1, :, 1:2]
+    np.savez_compressed(os.path.join(WORK, "rail_regions_kotor.npz"), **{k: v.astype(np.float16) for k, v in rr.items()})
     for k, arr, kind in (("albedo", _u8(ralb[..., :3]), "albedo"), ("normal", _u8(rnrm[..., :3]), "normal"), ("parameters", _u8(rpar), "param")):
         fn = f"id1067k_sleeper_{k}.png"
         write_png(os.path.join(VARLIB2, fn), _top(arr))
@@ -3348,6 +3793,126 @@ EXTRA_ASSETS = [  # folder, username
 ]
 ASSETS += [(f, 18 + i, un) for i, (f, un) in enumerate(EXTRA_ASSETS)]
 
+# ---- varian kondisi (batch kondisi 11 Des 2026). DITAMBAHKAN DI BELAKANG: offset 0-26 milik 27 aset rilis awal
+#      tidak boleh bergeser. Offset 27-37 -> KUID base+27 .. base+37.
+RAIL_COND_ASSETS = {"karat": ("ID_1067_RailLibKarat", "ID_1067_RailLeftKarat", "ID_1067_RailRightKarat"),
+                    "baru": ("ID_1067_RailLibBaru", "ID_1067_RailLeftBaru", "ID_1067_RailRightBaru")}
+RAIL_COND_LABEL = {"karat": "Berkarat", "baru": "Baru"}
+COND_TRACKS = [  # folder, kunci ballast (COND_BALLAST), kondisi rel (None = rel paket utama), username
+    ("ID_1067_Track_Tanah", "tanah", None, "ID Track 1067 Concrete PBR - Ballast Bertanah"),
+    ("ID_1067_Track_Lumpur", "lumpur", None, "ID Track 1067 Concrete PBR - Ballast Berlumpur"),
+    ("ID_1067_Track_Rumput", "rumput", "karat", "ID Track 1067 Concrete PBR - Jarang Dipakai"),
+    ("ID_1067_Track_RelKarat", "relkarat", "karat", "ID Track 1067 Concrete PBR - Rel Berkarat"),
+    ("ID_1067_Track_RelBaru", "relbaru", "baru", "ID Track 1067 Concrete PBR - Rel Baru"),
+]
+COND_DESC = {
+    "tanah": "ballast bertanah: sela batu terisi tanah cokelat dan debu, batu berlapis tanah. Rel, bantalan dan penambat paket utama.",
+    "lumpur": "ballast berlumpur (mud pumping): batu setengah terbenam lumpur basah abu-cokelat. Rel, bantalan dan penambat paket utama.",
+    "rumput": "jalur jarang dipakai: rumput dan tanah di sela ballast, rel berkarat penuh tanpa jalur roda mengilap.",
+    "relkarat": "rel berkarat penuh (jalur mati/jarang dipakai) tanpa jalur roda mengilap, ballast standar.",
+    "relbaru": "rel baru: badan dan kaki rel masih berkulit gilas (mill scale) biru-kelabu dengan bintik karat tipis, ballast baru.",
+}
+COND_ASSETS = []
+for _c, (_lib, _l, _r) in RAIL_COND_ASSETS.items():
+    _lb = RAIL_COND_LABEL[_c]
+    COND_ASSETS += [(_lib, f"ID Track 1067 Concrete PBR - Rail Library {_lb}"),
+                    (_l, f"ID Track 1067 Concrete PBR - Rail Left {_lb}"), (_r, f"ID Track 1067 Concrete PBR - Rail Right {_lb}")]
+COND_ASSETS += [(f, un) for f, _k, _rc, un in COND_TRACKS]
+ASSETS += [(f, 27 + i, un) for i, (f, un) in enumerate(COND_ASSETS)]
+for _c, (_lib, _l, _r) in RAIL_COND_ASSETS.items():
+    INFO_EXTRA[_lib] = ("mesh", "-", f"Salinan FBX rel/junction MeshLibrary + atlas rel {RAIL_COND_LABEL[_c].lower()}")
+    INFO_EXTRA[_l] = ("procedural-track", "rail-left", f"Rel {RAIL_COND_LABEL[_c].lower()} + wingrail/checkrail/blade/stretcher")
+    INFO_EXTRA[_r] = ("procedural-track", "rail-right", f"Rel {RAIL_COND_LABEL[_c].lower()} + wingrail/checkrail/blade/stretcher")
+for _f, _k, _rc, _u in COND_TRACKS:
+    INFO_EXTRA[_f] = ("procedural-track", "ballast", "Varian kondisi: " + COND_DESC[_k])
+
+def stage_assets_cond():
+    """Config pustaka rel kondisi, spline rel kondisi, dan 5 track varian kondisi."""
+    names = json.load(open(os.path.join(WORK, "cond_libs.json")))["parts"]
+    for cond, (libf, lf, rf) in RAIL_COND_ASSETS.items():
+        ents = [(nm, [("mesh", f'"{tm(nm)}"'), ("auto-create", 1), ("lod-level", 2 if nm.endswith("lod2") else (1 if nm.endswith("lod1") else 0))])
+                for nm in names]
+        top = header(libf, "mesh", [("trainz-build", "4.6"), ("category-class", '"HM"'), ("category-region", '"ID"'),
+                     ("category-era", '"1980s;1990s;2000s;2010s;2020s"'), ("mesh-table-lod-transition-distances", "0,0,0"),
+                     ("description", f'"Pustaka mesh rel {RAIL_COND_LABEL[cond].lower()} untuk ID Track 1067 Concrete PBR (rel, wingrail, checkrail, lidah, stretcher). Tidak tampil di Surveyor."')])
+        write_config(libf, top, [("mesh-table", ents), THUMB, ("privileges", [("permit-listing", 0)])], [])
+        rail_spline_cfg("left", lf, libf)
+        rail_spline_cfg("right", rf, libf)
+    vl = "ID_1067_VarLibrary"
+    RO = P["RAIL_OFFSET"]
+    for folder, key, rc, un in COND_TRACKS:
+        rl, rr_ = RAIL_COND_ASSETS[rc][1:] if rc else ("ID_1067_RailLeft", "ID_1067_RailRight")
+        top = header(folder, "procedural-track", [("istrack", 1)] + COMMON + [
+            ("track-type", '"ballast"'), ("track-gauge", f'{P["GAUGE"]:.3f}'), ("check-gauge", f'{P["CHECK_GAUGE"]:.3f}'),
+            ("sleepers-orientation", '"straightest"'), ("track-condition", "0.9"),
+            ("description", f'"Varian kondisi ID Track 1067 Concrete PBR: {COND_DESC[key]} Mendukung procedural junction."')])
+        tree_ = lod(dist=600, high=lod(sub=2, dist=150, high=lod(sub=2, mesh="track-lod0"), low=lod(mesh="track-lod1")), low=lod(mesh="track-lod2"))
+        blocks = [("mesh-table", [mesh_entry(f"track-lod{l}", var_mesh_name(key, "normal", l), lib=vl) for l in (0, 1, 2)]),
+                  ("track", [("mesh-length", f'{P["TRACK_MESH_LEN"]:.0f}'), ("adjust-cross-section-to-ground", 0), ("track-lod-tree", tree_)]),
+                  THUMB,
+                  ("attached-splines", [
+                      ("rail_left", [("lateral-offset", f"{-RO:.4f}"), ("use-same-direction", 1), ("spline-kuid", kuid(rl)), ("visual-only", 1)]),
+                      ("rail_right", [("lateral-offset", f"{RO:.4f}"), ("use-same-direction", 1), ("spline-kuid", kuid(rr_)), ("visual-only", 1)]),
+                      ("sleepers", [("lateral-offset", 0), ("use-same-direction", 1), ("spline-kuid", kuid("ID_1067_Sleepers")), ("visual-only", 1)]),
+                      ("chairs_left", [("lateral-offset", f"{-RO:.4f}"), ("use-same-direction", 1), ("spline-kuid", kuid("ID_1067_FastenersLeft")), ("visual-only", 1)]),
+                      ("chairs_right", [("lateral-offset", f"{RO:.4f}"), ("use-same-direction", 1), ("spline-kuid", kuid("ID_1067_FastenersRight")), ("visual-only", 1)]),
+                  ])]
+        write_config(folder, top, blocks, [kuid(vl)] + [kuid(f) for f in (rl, rr_, "ID_1067_Sleepers", "ID_1067_FastenersLeft", "ID_1067_FastenersRight")])
+
+def set_obj_material(o, mat):
+    for slot in o.material_slots:
+        slot.link = "OBJECT"
+        slot.material = mat
+
+def stage_previews_cond():
+    log("== previews_cond")
+    clear_collection("PREVIEW5"); purge()
+    C = coll("PREVIEW5")
+    isolate("PREVIEW5")
+    world_light(C)
+    RO, sp = P["RAIL_OFFSET"], P["SLEEPER_SPACING"]
+    gp = MB()
+    gp.poly([(-14, 8, 0.0), (14, 8, 0.0), (14, -30, 0.0), (-14, -30, 0.0)], [(0, 0), (1, 0), (1, 1), (0, 1)])
+    g = gp.build("pv5_ground", [ground_material()], C, merge=False)
+    g.location.z = -0.004
+    rmat = {c: pbr_material(f"pv_rail_{c}", os.path.join(IMPORT, RAIL_COND_ASSETS[c][0]), "id1067_rail") for c in RAIL_COND}
+    xs = {}
+    for idx, (folder, key, rc, un) in enumerate(COND_TRACKS):
+        x0 = (idx - 2) * 4.5
+        xs[key] = x0
+        for i in range(4):
+            y = -3.0 * i
+            instance(f"pv5_{key}_b{i}", var_mesh_name(key, "normal", 0), (x0, y, 0), C)
+            instance(f"pv5_{key}_s{i}", "id1067_sleepers_lod0", (x0, y - sp, 0), C)
+            for side, xx in (("left", -RO), ("right", RO)):
+                instance(f"pv5_{key}_f{side}{i}", f"id1067_fasteners_{side}_lod0", (x0 + xx, y - sp, 0), C)
+                for j in range(2):
+                    o = instance(f"pv5_{key}_r{side}{i}{j}", f"id1067_rail_{side}_lod0", (x0 + xx, y - 1.5 * j, 0), C)
+                    if rc:
+                        set_obj_material(o, rmat[rc])
+    W, H = 1600, 900
+    render_to(cam(C, "cam_c1", (0.0, 9.0, 6.0), (0.0, -6.0, 0.0), 24), os.path.join(PREV, "18_varian_kondisi.png"), W, H)
+    xl, xr = xs["lumpur"], xs["rumput"]
+    render_to(cam(C, "cam_c2", (xl + 1.55, -3.2, 0.95), (xl + 0.2, -5.3, 0.08), 38), os.path.join(PREV, "19_lumpur_dekat.png"), W, H)
+    render_to(cam(C, "cam_c3", (xr + 1.55, -3.2, 0.95), (xr + 0.2, -5.3, 0.08), 38), os.path.join(PREV, "20_rumput_dekat.png"), W, H)
+    xk, xb = xs["relkarat"], xs["relbaru"]
+    render_to(cam(C, "cam_c4", ((xk + RO + xb - RO) / 2, -3.4, 0.55), ((xk + RO + xb - RO) / 2, -5.6, 0.12), 32),
+              os.path.join(PREV, "21_rel_karat_baru_dekat.png"), W, H)
+    TW, TH = 240, 180
+    th = {}
+    for folder, key, rc, un in COND_TRACKS:
+        x0 = xs[key]
+        th[folder] = cam(C, "thc_" + key, (x0 + 1.6, 1.6, 1.4), (x0, -7, 0.1), 32)
+    for cond, (libf, lf, rf) in RAIL_COND_ASSETS.items():
+        x0 = xs["relkarat" if cond == "karat" else "relbaru"]
+        th[libf] = cam(C, "thl_" + cond, (x0 + 1.2, -3.0, 0.9), (x0, -5.5, 0.1), 32)
+        th[lf] = cam(C, "thrl_" + cond, (x0 - RO + 0.45, -4.1, 0.45), (x0 - RO, -4.95, 0.13), 45)
+        th[rf] = cam(C, "thrr_" + cond, (x0 + RO - 0.45, -4.1, 0.45), (x0 + RO, -4.95, 0.13), 45)
+    for asset, co in th.items():
+        os.makedirs(os.path.join(IMPORT, asset), exist_ok=True)
+        render_to(co, os.path.join(IMPORT, asset, "thumbnail.jpg"), TW, TH, 48, "JPEG")
+    bpy.data.collections["EXPORT"].hide_render = False
+
 def _sleepers_cfg(folder, lib, names, spacing, far, mid, desc):
     top = header(folder, "procedural-track", [("istrack", 0)] + COMMON + [
         ("track-type", '"sleepers"'), ("sleeper-pitch", f'{P["SLEEPER_PITCH"]:.3f}'), ("enable-pfx-collisions", 0),
@@ -3395,7 +3960,7 @@ def stage_assets_extra2():
                   sp, 150, 80, "Bantalan beton monoblok agak kotor (debu ballast, rembesan karat di dudukan rel, noda oli).")
     tree_std = lod(dist=600, high=lod(sub=2, dist=150, high=lod(sub=2, mesh="track-lod0"), low=lod(mesh="track-lod1")), low=lod(mesh="track-lod2"))
     _main_track_cfg("ID_1067_Track_BantalanKotor", "Varian ID Track 1067 Concrete PBR: ballast standar dengan bantalan beton agak kotor. Rel, penambat dan procedural junction sama dengan paket utama.",
-                    [(f"track-lod{l}", f"id1067_track_lod{l}") for l in (0, 1, 2)], "ID_1067_MeshLibrary", tree_std,
+                    [(f"track-lod{l}", var_mesh_name("kotor", "normal", l)) for l in (0, 1, 2)], "ID_1067_VarLibrary", tree_std,
                     "ID_1067_SleepersKotor", ("ID_1067_FastenersLeft", "ID_1067_FastenersRight"))
     # tanpa ballast: tidak ada strip LOD jauh, jadi bantalan tetap digambar sampai 400 m (sama dengan rel)
     tree_none = lod(dist=600, high=lod(mesh="track-none"), low=lod(mesh="track-none"))
@@ -3494,14 +4059,18 @@ def stage_previews_extra2():
 def stage_tex_far_var():
     """Bake ulang strip LOD jauh varian ballast (standar/baru/lama) tanpa bake ulang tile batu.
     Dipakai bila bentuk bantalan/ballast atau atlas rel berubah tetapi tile batu tidak (AUDIT_LANJUTAN.md)."""
-    for c in ("standar", "baru", "lama"):
+    for c in FAR_VARIANTS:
         stage_tex_far(c)
 
-STAGES = ["tex_ballast", "tex_rail", "geo", "tex_far", "compose", "export", "tex_variants", "tex_far_var", "variants", "tex_pm", "pm", "pm_sound",
-          "tex_extra", "extra_geo", "previews", "previews_extra", "previews_tertimbun", "previews_pm", "previews_extra2", "assets", "validate"]
+STAGES = ["tex_ballast", "tex_rail", "tex_rail_cond", "geo", "tex_far", "compose", "export", "tex_extra", "tex_variants", "tex_far_var",
+          "variants", "cond_libs", "tex_pm", "pm", "pm_sound", "extra_geo", "previews", "previews_extra", "previews_tertimbun", "previews_pm",
+          "previews_extra2", "previews_cond", "assets", "validate"]
 
 def main(stages):
     t0 = time.time()
+    if re.search(r"[\\/]Users[\\/]", PKG, re.I):
+        log("PERINGATAN: build dijalankan dari folder pengguna; FBX dan .blend akan memuat path ini. "
+            "Untuk rilis, jalankan dari drive netral (subst T:, lihat HANDOFF.md).")
     if bpy.app.background and ("tex_ballast" in stages or "geo" in stages) and not os.path.exists(BLEND):
         bpy.ops.wm.read_homefile(use_empty=True)
     elif bpy.app.background and os.path.exists(BLEND) and bpy.data.filepath != BLEND:

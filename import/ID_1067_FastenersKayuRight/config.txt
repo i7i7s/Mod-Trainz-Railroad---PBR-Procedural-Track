@@ -1,0 +1,112 @@
+kuid                                    <kuid2:821653:252525251:1>
+username                                "i7i7i7i7 - ID Track 1067 Bantalan Kayu - Pelat Landas Right"
+kind                                    "procedural-track"
+istrack                                 0
+trainz-build                            4.6
+category-class                          "TR"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+track-type                              "chairs-right"
+enable-pfx-collisions                   0
+
+mesh-table
+{
+  chairs-right-lod0
+  {
+    mesh-asset                          <kuid2:821653:252525244:1>
+    mesh                                "id1067w_tieplates_right_lod0.trainzmesh"
+  }
+  chairs-right-lod1
+  {
+    mesh-asset                          <kuid2:821653:252525244:1>
+    mesh                                "id1067w_tieplates_right_lod1.trainzmesh"
+  }
+  chairs-right-lod2
+  {
+    mesh-asset                          <kuid2:821653:252525244:1>
+    mesh                                "id1067w_tieplates_right_lod2.trainzmesh"
+  }
+  chair_single
+  {
+    mesh-asset                          <kuid2:821653:252525244:1>
+    mesh                                "id1067w_tieplate_single_right.trainzmesh"
+  }
+  blade_slidechair
+  {
+    mesh-asset                          <kuid2:821653:252525244:1>
+    mesh                                "id1067w_slidechair_right.trainzmesh"
+  }
+}
+
+track
+{
+  mesh-length                         3.0
+  padding-length                      0.600
+  spacing-length-before               0.190
+  spacing-length-after                0.190
+  adjust-cross-section-to-ground      0
+  dont-scale-mesh-to-fit-length       0
+  track-lod-tree
+  {
+    lod-length                          2
+    high-detail
+    {
+      lod-distance                        120
+      high-detail
+      {
+        subdivisions                        5
+        mesh                                "chair_single"
+      }
+      low-detail
+      {
+      }
+    }
+    low-detail
+    {
+      lod-distance                        120
+      high-detail
+      {
+        lod-distance                        50
+        high-detail
+        {
+          lod-distance                        15
+          high-detail
+          {
+            mesh                                "chairs-right-lod0"
+          }
+          low-detail
+          {
+            mesh                                "chairs-right-lod1"
+          }
+        }
+        low-detail
+        {
+          mesh                                "chairs-right-lod2"
+        }
+      }
+      low-detail
+      {
+      }
+    }
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+kuid-table
+{
+  0                                   <kuid2:821653:252525244:1>
+}

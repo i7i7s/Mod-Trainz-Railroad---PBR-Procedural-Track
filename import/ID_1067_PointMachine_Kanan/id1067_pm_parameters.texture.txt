@@ -1,0 +1,4 @@
+Primary=id1067_pm_parameters.png
+Alpha=id1067_pm_parameters.png
+Tile=st
+UsageHint=parameter

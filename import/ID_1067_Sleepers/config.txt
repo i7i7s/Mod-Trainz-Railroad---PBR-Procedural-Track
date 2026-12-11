@@ -1,0 +1,101 @@
+kuid                                    <kuid2:821653:252525230:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Sleepers"
+kind                                    "procedural-track"
+istrack                                 0
+trainz-build                            4.6
+category-class                          "TR"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+track-type                              "sleepers"
+sleeper-pitch                           0.600
+enable-pfx-collisions                   0
+
+mesh-table
+{
+  sleepers-lod0
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_sleepers_lod0.trainzmesh"
+  }
+  sleepers-lod1
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_sleepers_lod1.trainzmesh"
+  }
+  sleepers-lod2
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_sleepers_lod2.trainzmesh"
+  }
+  sleeper_single
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_sleeper_single.trainzmesh"
+  }
+}
+
+track
+{
+  mesh-length                         3.0
+  padding-length                      0.600
+  spacing-length-before               0.175
+  spacing-length-after                0.175
+  adjust-cross-section-to-ground      0
+  dont-scale-mesh-to-fit-length       0
+  track-lod-tree
+  {
+    lod-length                          2
+    high-detail
+    {
+      subdivisions                        5
+      mesh                                "sleeper_single"
+    }
+    low-detail
+    {
+      lod-distance                        150
+      high-detail
+      {
+        lod-distance                        80
+        high-detail
+        {
+          lod-distance                        30
+          high-detail
+          {
+            mesh                                "sleepers-lod0"
+          }
+          low-detail
+          {
+            mesh                                "sleepers-lod1"
+          }
+        }
+        low-detail
+        {
+          mesh                                "sleepers-lod2"
+        }
+      }
+      low-detail
+      {
+      }
+    }
+  }
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+kuid-table
+{
+  0                                   <kuid2:821653:252525226:1>
+}

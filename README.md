@@ -17,8 +17,8 @@
 ---
 
 > [!WARNING]
-> **Status: Work in Progress (WIP).** All 27 assets (`<kuid2:821653:252525226:1>` to `<kuid2:821653:252525252:1>`) have committed in TRS19 Content Manager without errors (18 Oct 2026) and pass local `validate_package.py` checks (`BLOCK=0, FAIL=0, WARN=0, PASS=805` as of 6 Dec 2026), **but have not yet been fully tested in Surveyor or Driver**.  
-> Built assets (`import/`), raw Blender previews (`previews/`), and `source/id_track_1067.blend` are temporarily excluded via `.gitignore` while embedded local path cleanup (batches A0/A3) is pending. Ready-to-use asset packages will be published on the **Releases** page.
+> **Status: Work in Progress (WIP).** All 38 assets (`<kuid2:821653:252525226:1>` to `<kuid2:821653:252525263:1>`) have committed in TRS19 Content Manager without errors (11 Dec 2026) and pass local `validate_package.py` checks (`BLOCK=0, FAIL=0, WARN=2, PASS=1296, INFO=40`; the 2 warnings are the `1:1.5` slope on `Tinggi`/`Tertimbun` variants), **but have not yet been fully tested in Surveyor or Driver**.  
+> The ready-to-install `import/` folders (38 assets) are tracked in this repository via Git LFS, while the `.cdp` archive is distributed on the **Releases** page.
 
 ## Features
 
@@ -27,9 +27,10 @@ All geometry, textures, configs, and sound are generated from code (`source/buil
 - **Main Track & Rail (`ID_1067_Track`)**:
   - `1067 mm` track gauge, R54 rail visual profile, monoblock concrete sleepers (`0.60 m` pitch), type-e elastic fasteners with cast shoulders and rubber rail pads, crushed stone ballast.
   - Procedural junctions (`kind "procedural-track"`): Trainz automatically generates animated switch blades, stretcher bars, frog/wing rails, check rails (`check-gauge 1.033`), and straightest-aligned turnout bearers (`sleeper_single`).
-- **Track Variants (27 assets total)**:
+- **Track Variants (38 assets total)**:
   - **Ballast color & profile**: `Baru` (new light stone), `Lama` (weathered/dusty), `Tinggi` (0.75 m embankment profile, plus `TinggiBaru` / `TinggiLama`), and `Tertimbun` (sleepers partially buried in ballast, plus `TertimbunBaru` / `TertimbunLama`).
   - **Special variants**: `BantalanKotor` (weathered/soiled concrete sleepers), `TanpaBallast` (ballastless concrete sleepers), and `KayuTanpaBallast` (ballastless timber sleepers `2000 × 220 × 130 mm` with steel tie plates, coach screws, and rail clips).
+  - **Condition & rail variants**: `Track_Tanah` (earth/soil ballast), `Track_Lumpur` (muddy ballast), `Track_Rumput` (grassy ballast + rusted rail), `Track_RelKarat` (standard ballast + rusted rail), and `Track_RelBaru` (new ballast + clean new rail), backed by dedicated rusted (`ID_1067_RailLibKarat` / `RailLeftKarat` / `RailRightKarat`) and new (`ID_1067_RailLibBaru` / `RailLeftBaru` / `RailRightBaru`) rail libraries and splines.
 - **Point Machine (`ID_1067_PointMachine_Kanan` / `Kiri`)**:
   - `kind "mojunction"` trackside object (`±1.75 m` offset), visual approximation of a **Siemens BSG 9** point machine.
   - Controlled by TrainzScript (`source/scripts/id1067_pointmachine.gs`): 4.0 s rod travel (`122.5 mm`, 120 frames at 30 fps) synchronized with a synthesized 4.75 s throw sound (`id1067_pm_throw.wav`). Configurable per instance via `extensions` (`throw-time-821653`, `invert-821653`, `rod-end-frame-821653`).
@@ -54,19 +55,27 @@ All geometry, textures, configs, and sound are generated from code (`source/buil
 |---|---|
 | ![BSG 9 point machine render](docs/images/preview_point_machine.png) | ![Dirty, ballastless concrete, and timber track variants render](docs/images/preview_extra_variants.png) |
 
+| Condition Variants *(mirrored L→R: new rail, rusted rail, grass, mud, dirt)* | Rusted & New Rail Close-up |
+|---|---|
+| ![Condition variants render](docs/images/preview_condition_variants.png) | ![Rusted and new rail close-up render](docs/images/preview_rail_rust_new.png) |
+
+## Download
+
+- **Easiest method (`.cdp` archive)**: Download the `.cdp` package from the **[GitHub Releases](https://github.com/i7i7s/Mod-Trainz-Railroad---PBR-Procedural-Track/releases)** page.
+- **Alternative (`import/` folders)**: Clone this repository with Git LFS (`git lfs install` + `git lfs pull`) and import the 38 asset folders directly from `import/`.
+
 ## Installation
 
-> Ready-to-use asset packages (`.cdp`) will be distributed on the GitHub **Releases** page. Because `import/` currently embeds local build paths pending batch A3, it is excluded from Git tracking.
-
-1. **From Releases (recommended for players)**:
-   - Download the `.cdp` release archive from the **Releases** page.
+1. **From Releases — `.cdp` (recommended for players)**:
+   - Download `ID_Track_1067_Concrete_PBR_38aset.cdp` from the **[Releases](https://github.com/i7i7s/Mod-Trainz-Railroad---PBR-Procedural-Track/releases)** page.
    - Open **Trainz Content Manager** (TRS19 or newer, `trainz-build 4.6`).
-   - Drag and drop the `.cdp` file into Content Manager (or use **File → Import Content Files**) and commit any assets if needed.
-2. **From a local `import/` build folder (for builders/testers)**:
-   - Import `ID_1067_MeshLibrary`, `ID_1067_VarLibrary`, and `ID_1067_VarLibrary2` first.
-   - Then import component tracks (`ID_1067_Rail*`, `ID_1067_Sleepers*`, `ID_1067_Fasteners*`).
-   - Finally import the `ID_1067_Track*` assets and `ID_1067_PointMachine_*`.
-   - Ensure all 27 assets commit without `Faulty` or `Open for Edit` status. Look for `i7i7i7i7 - ID Track 1067 ...` in Surveyor's Track tool and `i7i7i7i7 - ID Mesin Wesel BSG9 1067 ...` in Trackside objects.
+   - Use **Content Manager → File → Import Content Files** (or drag and drop the `.cdp` file), then ensure all 38 assets (`<kuid2:821653:252525226:1>`–`<kuid2:821653:252525263:1>`) are committed.
+2. **From the `import/` folder (alternative / for builders & testers)**:
+   - Open **Content Manager → Import Content** and select the folders in `import/`.
+   - Import the **libraries first**: `ID_1067_MeshLibrary`, `ID_1067_VarLibrary`, `ID_1067_VarLibrary2`, `ID_1067_RailLibKarat`, and `ID_1067_RailLibBaru`.
+   - Then import the remaining component tracks (`ID_1067_Rail*`, `ID_1067_Sleepers*`, `ID_1067_Fasteners*`), `ID_1067_Track*` assets, and `ID_1067_PointMachine_*`.
+   - **Note on re-importing**: When re-importing assets that are already installed, Content Manager leaves them as `Open for Edit` (`Skipped commit`); commit them manually (libraries first).
+   - Ensure all 38 assets commit without `Faulty` or `Open for Edit` status. Look for `i7i7i7i7 - ID Track 1067 ...` in Surveyor's Track tool and `i7i7i7i7 - ID Mesin Wesel BSG9 1067 ...` in Trackside objects.
 
 ## Rebuilding from Source
 
@@ -105,6 +114,7 @@ python tools\privacy_scan.py
 ID_Track_1067_Concrete_PBR/
 ├── .github/ISSUE_TEMPLATE/   # Bug report & feature request templates
 ├── docs/images/              # Project logo, banner, and stripped preview renders
+├── import/                   # 38 ready-to-install Trainz asset folders (via Git LFS)
 ├── source/
 │   ├── build_asset.py        # Single source of truth for meshes, textures, audio, configs
 │   ├── validate_package.py   # Local asset & geometry validator -> validation_report.txt
@@ -118,7 +128,7 @@ ID_Track_1067_Concrete_PBR/
 ├── AUDIT_LANJUTAN.md         # Multi-agent technical audit & batch A0-A3 plan
 ├── AUDIT_MODEL_3D.md         # Initial 3D/PBR audit & references
 ├── HANDOFF.md                # Developer handoff & build pipeline notes
-├── asset_manifest.csv        # List of all 27 assets, KUIDs, kinds, dependencies
+├── asset_manifest.csv        # List of all 38 assets, KUIDs, kinds, dependencies
 ├── CHANGELOG.md              # Change history
 ├── CONTRIBUTING.md           # Bug reporting & contribution guide
 ├── CREDITS.md                # Texture origins, tools, and standard references
@@ -128,7 +138,7 @@ ID_Track_1067_Concrete_PBR/
 └── README.id.md              # Indonesian documentation
 ```
 
-*(Note: `import/`, `previews/`, and `source/work/` are generated locally and ignored by `.gitignore`.)*
+*(Note: `*.cdp`, `previews/`, `source/id_track_1067.blend`, and `source/work/` are ignored by `.gitignore`.)*
 
 ## Accuracy & Sources
 

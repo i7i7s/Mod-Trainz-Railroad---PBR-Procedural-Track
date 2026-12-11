@@ -21,9 +21,9 @@ Thumbs.db
 # Unrelated local audio experiment (not part of the track package)
 locomotive_sound/
 
-# TEMPORARY: exclude generated assets, raw previews, and .blend until batch A0/A3
-# removes embedded Windows user paths (see AUDIT_LANJUTAN.md and tools/privacy_scan.py).
-# Pre-built ready-to-use assets will be distributed via GitHub Releases.
-import/
+# Ready-to-install Trainz archive (distributed via GitHub Releases, >100 MB)
+*.cdp
+
+# Raw Blender previews and local working .blend
 previews/
 source/id_track_1067.blend

@@ -1,0 +1,4 @@
+Primary=id1067v_far_lama_parameters.png
+Alpha=id1067v_far_lama_parameters.png
+Tile=st
+UsageHint=parameter

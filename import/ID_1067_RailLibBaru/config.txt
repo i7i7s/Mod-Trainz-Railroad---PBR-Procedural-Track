@@ -1,0 +1,110 @@
+kuid                                    <kuid2:821653:252525256:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Rail Library Baru"
+kind                                    "mesh"
+trainz-build                            4.6
+category-class                          "HM"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+mesh-table-lod-transition-distances     0,0,0
+description                             "Pustaka mesh rel baru untuk ID Track 1067 Concrete PBR (rel, wingrail, checkrail, lidah, stretcher). Tidak tampil di Surveyor."
+
+mesh-table
+{
+  id1067_blade_left
+  {
+    mesh                                "id1067_blade_left.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_blade_right
+  {
+    mesh                                "id1067_blade_right.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_checkrail_left
+  {
+    mesh                                "id1067_checkrail_left.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_checkrail_right
+  {
+    mesh                                "id1067_checkrail_right.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_rail_left_lod0
+  {
+    mesh                                "id1067_rail_left_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_rail_left_lod1
+  {
+    mesh                                "id1067_rail_left_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067_rail_left_lod2
+  {
+    mesh                                "id1067_rail_left_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067_rail_right_lod0
+  {
+    mesh                                "id1067_rail_right_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_rail_right_lod1
+  {
+    mesh                                "id1067_rail_right_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067_rail_right_lod2
+  {
+    mesh                                "id1067_rail_right_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067_stretcher
+  {
+    mesh                                "id1067_stretcher.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_wingrail_left
+  {
+    mesh                                "id1067_wingrail_left.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067_wingrail_right
+  {
+    mesh                                "id1067_wingrail_right.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+kuid-table
+{
+}
