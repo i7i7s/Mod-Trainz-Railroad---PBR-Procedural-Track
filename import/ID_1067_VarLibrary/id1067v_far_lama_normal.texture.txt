@@ -1,0 +1,4 @@
+Primary=id1067v_far_lama_normal.png
+Tile=st
+NormalMapHint=normalmap
+UsageHint=normal

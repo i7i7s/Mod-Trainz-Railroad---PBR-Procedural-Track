@@ -1,0 +1,5 @@
+Primary=id1067v_ballast_standar_normal.png
+Alpha=id1067v_ballast_standar_normal.png
+Tile=st
+NormalMapHint=normalmap
+UsageHint=normal

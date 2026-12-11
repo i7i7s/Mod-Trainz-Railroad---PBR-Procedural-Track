@@ -1,0 +1,4 @@
+Primary=id1067k_sleeper_normal.png
+Tile=st
+NormalMapHint=normalmap
+UsageHint=normal

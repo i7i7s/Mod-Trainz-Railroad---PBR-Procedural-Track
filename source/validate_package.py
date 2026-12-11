@@ -43,7 +43,23 @@ EXPECT = {  # folder: (kind, track-type, istrack)
     "ID_1067_FastenersKayuLeft": ("procedural-track", "chairs-left", "0"),
     "ID_1067_FastenersKayuRight": ("procedural-track", "chairs-right", "0"),
     "ID_1067_Track_KayuTanpaBallast": ("procedural-track", "ballast", "1"),
+    # batch kondisi (offset KUID 27-37)
+    "ID_1067_RailLibKarat": ("mesh", None, None),
+    "ID_1067_RailLeftKarat": ("procedural-track", "rail-left", "0"),
+    "ID_1067_RailRightKarat": ("procedural-track", "rail-right", "0"),
+    "ID_1067_RailLibBaru": ("mesh", None, None),
+    "ID_1067_RailLeftBaru": ("procedural-track", "rail-left", "0"),
+    "ID_1067_RailRightBaru": ("procedural-track", "rail-right", "0"),
+    "ID_1067_Track_Tanah": ("procedural-track", "ballast", "1"),
+    "ID_1067_Track_Lumpur": ("procedural-track", "ballast", "1"),
+    "ID_1067_Track_Rumput": ("procedural-track", "ballast", "1"),
+    "ID_1067_Track_RelKarat": ("procedural-track", "ballast", "1"),
+    "ID_1067_Track_RelBaru": ("procedural-track", "ballast", "1"),
 }
+# pustaka rel kondisi: FBX salinan byte-per-byte MeshLibrary, atlas id1067_rail_* sendiri
+RAIL_COND_LIBS = {"ID_1067_RailLibKarat": "karat", "ID_1067_RailLibBaru": "baru"}
+# strip LOD jauh dengan rel berkarat: tidak ada jalur roda logam, jadi aturan "logam dan nonlogam" tidak berlaku
+FAR_RUSTY = {"id1067v_far_relkarat_parameters.png", "id1067v_far_rumput_parameters.png"}
 BALLAST_TRACKS = [f for f, v in EXPECT.items() if v[1] == "ballast"]
 PM_SIDE = {"ID_1067_PointMachine_Kanan": 1, "ID_1067_PointMachine_Kiri": -1}
 REQUIRED_MESH_KEYS = {
@@ -59,6 +75,10 @@ REQUIRED_MESH_KEYS = {
     "ID_1067_SleepersKayu": ["sleeper_single"],
     "ID_1067_FastenersKayuLeft": ["chair_single", "blade_slidechair"],
     "ID_1067_FastenersKayuRight": ["chair_single", "blade_slidechair"],
+    "ID_1067_RailLeftKarat": ["wingrail", "checkrail", "blade", "blade_stretcher"],
+    "ID_1067_RailRightKarat": ["wingrail", "checkrail", "blade", "blade_stretcher"],
+    "ID_1067_RailLeftBaru": ["wingrail", "checkrail", "blade", "blade_stretcher"],
+    "ID_1067_RailRightBaru": ["wingrail", "checkrail", "blade", "blade_stretcher"],
 }
 
 R = []  # (status, teks)
@@ -347,6 +367,8 @@ def main():
                     add("INFO", f"{ad}/{prim}: G roughness {mn[1]}..{mx[1]}, B AO {mn[2]}..{mx[2]}, A metallic {mn[3]}..{mx[3]}")
                     if "ballast" in nm:
                         add("PASS" if mx[3] == 0 else "FAIL", f"{prim}: ballast dielectric (metallic 0)")
+                    elif nm in FAR_RUSTY:
+                        add("PASS" if mx[3] == 0 else "FAIL", f"{prim}: strip LOD jauh rel berkarat tanpa logam (metallic maks {mx[3]})")
                     else:
                         add("PASS" if mx[3] > 200 and mn[3] == 0 else "FAIL", f"{prim}: alpha metallic memuat logam (255) dan nonlogam (0)")
     # mesin wesel (mojunction)
@@ -439,6 +461,8 @@ def main():
     else:
         add("WARN", "work/blender_checks.json tidak ada - jalankan tahap validate di build_asset.py")
     checks_a0(json.load(open(bc)) if os.path.exists(bc) else None)
+    check_kotor_far()
+    check_cond()
     table = []
     if os.path.exists(gs):
         st = json.load(open(gs))
@@ -486,9 +510,9 @@ def checks_a0(c):
     folders = [IMP] + ([os.path.join(PKG, "previews")] if os.path.isdir(os.path.join(PKG, "previews")) else [])
     total, hits = privacy_scan(folders)
     n = sum(hits.values())
-    add("PASS" if n == 0 else "WARN",
+    add("PASS" if n == 0 else "FAIL",
         f"Privasi: {n} dari {total} file di import/ dan previews/ memuat path folder pengguna atau nama akun"
-        + (f" (per jenis: {hits}). Akan FAIL mulai batch A3; perbaikan: metadata render dimatikan (A0) dan build penuh dari path netral (A3)" if n else ""))
+        + (f" (per jenis: {hits}). Perbaikan: build penuh dari path netral (subst T:, lihat HANDOFF.md)" if n else ""))
     # --- sinkron config vs parameter (V22)
     if c and "params" in c:
         p = c["params"]
@@ -519,40 +543,48 @@ def checks_a0(c):
         add("PASS" if not badt else "FAIL", f"Puncak rel semua LOD, lidah, check rail, wing rail = {p['RAIL_TOP']} m" + (f" (beda: {badt})" if badt else ""))
         s = c["sleeper"]
         ok_mesh = abs(s["h_seat"] - p["SLEEPER_H"]) < 1e-4 and abs(s["h_mid"] - p["SLEEPER_H_MID"]) < 1e-4 and \
-            abs(s["bot_w_seat"] - p["SLEEPER_W_BOT"]) < 1e-4 and abs(s["top_flat_w_seat"] - (p["SLEEPER_W_TOP"] - 0.024)) < 1e-4
+            abs(s["bot_w_seat"] - p["SLEEPER_W_BOT"]) < 1e-4 and abs(s["top_flat_w_seat"] - (p["SLEEPER_W_TOP"] - 0.024)) < 1e-4 and \
+            abs(s["bot_w_mid"] - p.get("SLEEPER_W_BOT_MID", p["SLEEPER_W_BOT"])) < 1e-4
         add("PASS" if ok_mesh else "FAIL", f"Bantalan di mesh sama dengan parameter: tinggi dudukan {s['h_seat']}, tengah {s['h_mid']}, "
             f"lebar bawah {s['bot_w_seat']} (tengah {s['bot_w_mid']}), atas datar {s['top_flat_w_seat']} m")
         t = TARGET_A1
-        dev = s["h_seat"] != t["h_seat"] or s["h_mid"] != t["h_mid"] or s["bot_w_seat"] != t["bot_w_seat"] or s["bot_w_mid"] != t["bot_w_mid"]
-        add("WARN" if dev else "PASS", f"Bantalan vs target WIKA N-67 (A1): tinggi {s['h_seat']}/{s['h_mid']} (target {t['h_seat']}/{t['h_mid']}), "
-            f"lebar bawah {s['bot_w_seat']}/{s['bot_w_mid']} (target {t['bot_w_seat']}/{t['bot_w_mid']}), lebar atas target {t['top_w']}")
+        dev = any(abs(s[k] - t[k2]) > 1e-4 for k, k2 in (("h_seat", "h_seat"), ("h_mid", "h_mid"), ("bot_w_seat", "bot_w_seat"), ("bot_w_mid", "bot_w_mid"))) \
+            or abs(s["top_flat_w_seat"] - (t["top_w"] - 0.024)) > 1e-4
+        add("FAIL" if dev else "PASS", f"Bantalan vs WIKA N-67 (SEKUNDER): tinggi {s['h_seat']}/{s['h_mid']} (target {t['h_seat']}/{t['h_mid']}), "
+            f"lebar bawah {s['bot_w_seat']}/{s['bot_w_mid']} (target {t['bot_w_seat']}/{t['bot_w_mid']}), lebar atas {s['top_flat_w_seat'] + 0.024:.3f} (target {t['top_w']})")
         ro = 0.5685
         seat_ok = s["seat_flat_from_abs_x"] <= ro - 0.14 + 1e-4 and s["seat_flat_to_abs_x"] >= ro + 0.14 - 1e-4
         add("PASS" if seat_ok else "FAIL", f"Dudukan rel datar di |x| {s['seat_flat_from_abs_x']}..{s['seat_flat_to_abs_x']} m (perlu mencakup {ro - 0.14:.3f}..{ro + 0.14:.3f})")
         f = c["fastener"]
         g = f["clip_toe_gap_m"]
-        add("PASS" if g is not None and 0.0 <= g <= 0.0015 else "WARN",
-            f"Kaki klip ke kaki rel = {None if g is None else round(g * 1000, 2)} mm (target 0-1,5 mm; FAIL mulai A2)")
-        add("PASS" if f["clip_top_above_sleeper_m"] <= 0.060 + 1e-6 else "WARN",
-            f"Tinggi klip di atas bantalan = {round(f['clip_top_above_sleeper_m'] * 1000, 1)} mm (target <= 60 mm; FAIL mulai A2)")
+        add("PASS" if g is not None and -0.0003 <= g <= 0.0015 else "FAIL",
+            f"Kaki klip ke bibir insulator (5 mm di atas kaki rel) = {None if g is None else round(g * 1000, 2)} mm (target -0,3..1,5 mm)"
+            + ("" if f.get("lip_found", True) else "; bibir insulator tidak ditemukan di mesh"))
+        add("PASS" if f["clip_top_above_sleeper_m"] <= 0.060 + 1e-6 else "FAIL",
+            f"Tinggi klip di atas bantalan = {round(f['clip_top_above_sleeper_m'] * 1000, 1)} mm (target <= 60 mm)")
+        if f.get("clip_outer_x_m") is not None:
+            add("INFO", f"Tapak klip melintang sampai |x| {f['clip_outer_x_m']} m dari sumbu rel; kaki klip ke baja kaki rel "
+                f"{round(f['clip_toe_to_rail_foot_m'] * 1000, 1)} mm (bibir insulator di antaranya)")
         add("PASS" if f["shoulder_min_z"] < p["SLEEPER_TOP"] else "FAIL", f"Shoulder tertanam di beton (z min {f['shoulder_min_z']} < atas bantalan {p['SLEEPER_TOP']:.3f})")
-        add("PASS" if f["max_abs_dy_m"] <= f["sleeper_top_half_flat_m"] + 1e-6 else "WARN",
-            f"Penambat di dalam bidang atas bantalan: |dy| maks {f['max_abs_dy_m']} m, bidang datar +/-{f['sleeper_top_half_flat_m']} m (FAIL mulai A1)")
+        add("PASS" if f["max_abs_dy_m"] <= f["sleeper_top_half_flat_m"] + 1e-6 else "FAIL",
+            f"Penambat di dalam bidang atas bantalan: |dy| maks {f['max_abs_dy_m']} m, bidang datar +/-{f['sleeper_top_half_flat_m']} m")
         rod = c.get("pm_rod_bottom_z")
         for prof, b in sorted(c["ballast_profiles"].items()):
             add("INFO", f"Ballast '{prof}': crib tengah z {b['crib_center_z']}, bahu {b['shoulder_w_m']} m, lereng terjal 1:{b['steepest_slope_1_to']}, "
                 f"kaki +/-{b['toe_half_w_m']} m, sisa ke atas bantalan min {b['min_margin_below_sleeper_top_m']} m")
-            add("PASS" if b["steepest_slope_1_to"] is None or b["steepest_slope_1_to"] >= 2.0 else "WARN",
-                f"Ballast '{prof}': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:{b['steepest_slope_1_to']}" + (" (FAIL mulai A1)" if prof == "normal" else " (varian; belum dijadwalkan)"))
+            slope_ok = b["steepest_slope_1_to"] is None or b["steepest_slope_1_to"] >= 2.0 - 1e-3
+            add("PASS" if slope_ok else ("FAIL" if prof == "normal" else "WARN"),
+                f"Ballast '{prof}': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:{b['steepest_slope_1_to']}" + ("" if prof == "normal" else " (varian; belum dijadwalkan)"))
             if prof == "normal":
                 add("PASS" if abs(b["crib_center_z"] - p["CRIB_Z"]) < 1e-4 else "FAIL",
                     f"Ballast normal: crib mesh {b['crib_center_z']} = CRIB_Z {p['CRIB_Z']} (strip jauh dan mesh sama)")
-                add("PASS" if b["shoulder_w_m"] >= TARGET_A1["shoulder"] - 1e-6 else "WARN",
-                    f"Ballast normal: lebar bahu {b['shoulder_w_m']} m (target 0,50 m, PM 60 hal. 56; FAIL mulai A1)")
+                add("PASS" if b["shoulder_w_m"] >= TARGET_A1["shoulder"] - 1e-6 else "FAIL",
+                    f"Ballast normal: lebar bahu {b['shoulder_w_m']} m (target 0,50 m, PM 60 hal. 56)")
+                add("PASS" if abs(b["crib_center_z"] - TARGET_A1["crib"]) < 1e-4 else "FAIL", f"Ballast normal: crib {b['crib_center_z']} m (keputusan B2: 0,080)")
                 add("PASS" if b["toe_half_w_m"] <= 2.0 else "WARN", f"Ballast normal: setengah lebar kaki {b['toe_half_w_m']} m (<= 2,0 m agar jalur ganda 4 m tidak tumpang-tindih)")
             if rod is not None:
                 buried = rod <= b["max_z_between_rails"]
-                lvl = "INFO" if prof != "normal" else ("WARN" if buried else "PASS")
+                lvl = "INFO" if prof != "normal" else ("FAIL" if buried else "PASS")
                 add(lvl, f"Ballast '{prof}': stang mesin wesel (z bawah {rod}) {'TERTIMBUN' if buried else 'terlihat'} "
                     f"(ballast di antara rel sampai z {b['max_z_between_rails']})" + (" - disengaja untuk varian ini" if buried and prof != "normal" else ""))
     # --- far npz harus lebih baru dari atlas rel dan geometri (kalau tidak, 'variants' memakai bake lama)
@@ -560,7 +592,7 @@ def checks_a0(c):
     if os.path.exists(rr) and os.path.exists(gs):
         ref = max(os.path.getmtime(rr), os.path.getmtime(gs))
         stale = [fn for fn in sorted(os.listdir(WORK)) if fn.startswith("far_") and fn.endswith(".npz") and os.path.getmtime(os.path.join(WORK, fn)) + 1 < ref]
-        add("PASS" if not stale else "WARN", "Strip LOD jauh (work/far_*.npz) lebih baru dari atlas rel dan geometri" + (f"; usang: {stale}. Tahap geo dijalankan lagi setelah bake strip jauh; aman jika bentuk bantalan tidak berubah, wajib dibake ulang di A1" if stale else ""))
+        add("PASS" if not stale else "FAIL", "Strip LOD jauh (work/far_*.npz) lebih baru dari atlas rel dan geometri" + (f"; usang: {stale}. Jalankan tex_far (dan tex_far_var untuk varian) setelah geo" if stale else ""))
     # --- PBR dan seam tekstur (butuh numpy)
     if np is None:
         add("INFO", "numpy tidak tersedia: cek PBR per region dan seam tekstur dilewati")
@@ -591,9 +623,11 @@ def checks_a0(c):
                         lum = float((0.2126 * a[:, 0] + 0.7152 * a[:, 1] + 0.0722 * a[:, 2]).mean())
                         msg += f"; albedo logam rata-rata sRGB {lum:.0f} (batas >= 170)"
                         ok = ok and lum >= 170
-                add("PASS" if ok else "WARN", msg + ("" if ok else " (FAIL mulai A2)"))
+                add("PASS" if ok else "FAIL", msg)
     for rel in ("ID_1067_MeshLibrary/id1067_ballast_albedo.png", "ID_1067_VarLibrary/id1067v_ballast_baru_albedo.png",
-                "ID_1067_VarLibrary/id1067v_ballast_lama_albedo.png", "ID_1067_VarLibrary/id1067v_ballast_standar_albedo.png"):
+                "ID_1067_VarLibrary/id1067v_ballast_lama_albedo.png", "ID_1067_VarLibrary/id1067v_ballast_standar_albedo.png",
+                "ID_1067_VarLibrary/id1067v_ballast_tanah_albedo.png", "ID_1067_VarLibrary/id1067v_ballast_lumpur_albedo.png",
+                "ID_1067_VarLibrary/id1067v_ballast_rumput_albedo.png"):
         pth = os.path.join(IMP, *rel.split("/"))
         if not os.path.exists(pth):
             continue
@@ -603,7 +637,86 @@ def checks_a0(c):
         rx = float(np.abs(a[:, 0] - a[:, -1]).mean() / inner_x)
         ry = float(np.abs(a[0] - a[-1]).mean() / inner_y)
         r = max(rx, ry)
-        add("PASS" if r < 1.5 else "WARN", f"Seam tile {rel}: rasio tepi/dalam {rx:.2f} (U), {ry:.2f} (V); target < 1,5 (perbaikan di A3)")
+        add("PASS" if r < 1.5 else "FAIL", f"Seam tile {rel}: rasio tepi/dalam {rx:.2f} (U), {ry:.2f} (V); target < 1,5")
+
+def check_cond():
+    """Batch kondisi: FBX pustaka rel kondisi identik dengan MeshLibrary, aturan PBR per atlas
+    (karat: kepala non-logam; baru: kepala logam seperti paket utama), strip LOD jauh rel cocok dengan rel dekat."""
+    import hashlib
+    lib = os.path.join(IMP, "ID_1067_MeshLibrary")
+    lin = lambda a: np.where(a / 255 <= 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4)
+    lum = lambda a: 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+    for ad, cond in RAIL_COND_LIBS.items():
+        d = os.path.join(IMP, ad)
+        if not os.path.isdir(d):
+            add("FAIL", f"{ad}: folder tidak ada"); continue
+        fbx = sorted(f for f in os.listdir(d) if f.lower().endswith(".fbx"))
+        same = [f for f in fbx if os.path.exists(os.path.join(lib, f)) and
+                hashlib.sha1(open(os.path.join(d, f), "rb").read()).digest() == hashlib.sha1(open(os.path.join(lib, f), "rb").read()).digest()]
+        add("PASS" if fbx and len(same) == len(fbx) == 13 else "FAIL", f"{ad}: {len(same)}/{len(fbx)} FBX identik byte-per-byte dengan MeshLibrary (harus 13)")
+        if np is None:
+            continue
+        prm = png_pixels(os.path.join(d, "id1067_rail_parameters.png"))
+        H = prm.shape[0]
+        head = prm[:int(0.125 * H), :, 3]
+        if cond == "karat":
+            add("PASS" if head.max() == 0 else "FAIL", f"{ad}: kepala rel berkarat non-logam (metallic maks {head.max()})")
+        else:
+            add("PASS" if (head >= 242).mean() > 0.2 else "FAIL", f"{ad}: kepala rel baru memuat jalur roda logam ({(head >= 242).mean() * 100:.0f}% piksel)")
+    # strip LOD jauh: piksel rel (beda dari strip standar di pita |x| sekitar rail offset) vs rel dekat
+    fs_p = os.path.join(IMP, "ID_1067_VarLibrary", "id1067v_far_standar_albedo.png")
+    if np is None or not os.path.exists(fs_p):
+        return
+    fs = lum(lin(png_pixels(fs_p)[:, :, :3].astype(np.float64)))
+    H = fs.shape[0]
+    rows = slice(int((0.5 + 0.53 / 2.4) * H), int((0.5 + 0.61 / 2.4) * H))     # pita rel kanan (rail offset 0,5685 m)
+    for key, cond in (("relkarat", "karat"), ("relbaru", "baru")):
+        fp = os.path.join(IMP, "ID_1067_VarLibrary", f"id1067v_far_{key}_albedo.png")
+        if not os.path.exists(fp):
+            add("FAIL", f"Strip LOD jauh id1067v_far_{key}_* tidak ada"); continue
+        fk = lum(lin(png_pixels(fp)[:, :, :3].astype(np.float64)))
+        if key == "relbaru":   # ballast baru berbeda dari standar: bandingkan dengan strip baru (rel standar)
+            fb = os.path.join(IMP, "ID_1067_VarLibrary", "id1067v_far_baru_albedo.png")
+            ref = lum(lin(png_pixels(fb)[:, :, :3].astype(np.float64))) if os.path.exists(fb) else fs
+        else:
+            ref = fs
+        lib_alb = os.path.join(IMP, [a for a, c in RAIL_COND_LIBS.items() if c == cond][0], "id1067_rail_albedo.png")
+        na = lum(lin(png_pixels(lib_alb)[:, :, :3].astype(np.float64)))
+        Hn = na.shape[0]
+        diff = np.abs(fk[rows] - ref[rows]) > 0.004
+        if key == "relbaru":
+            # rel baru: kepala sama dengan standar, beda hanya di badan/kaki (kecil dari atas). Cukup: ada beda.
+            add("PASS" if diff.any() else "FAIL", f"Strip LOD jauh rel baru: badan/kaki rel berbeda dari strip ballast baru ({diff.mean() * 100:.1f}% piksel pita rel)")
+            continue
+        far = float(fk[rows][diff].mean()) if diff.any() else 0.0
+        near = float(na[:int(0.125 * Hn)].mean())                          # kepala rel (R_STEEL), yang terlihat dari atas
+        dd = abs(far / near - 1) if near > 0 else 1.0
+        add("PASS" if dd <= 0.20 else "FAIL", f"Rel berkarat dekat vs strip LOD jauh: albedo linear {near:.3f} vs {far:.3f} (selisih {dd * 100:.0f}%, batas 20%)")
+
+def check_kotor_far():
+    """Track_BantalanKotor: bantalan di strip LOD jauh harus segelap bantalan kotor dekat (selisih <= 20%)."""
+    if np is None:
+        return
+    fk_p = os.path.join(IMP, "ID_1067_VarLibrary", "id1067v_far_kotor_albedo.png")
+    fs_p = os.path.join(IMP, "ID_1067_VarLibrary", "id1067v_far_standar_albedo.png")
+    nk_p = os.path.join(IMP, "ID_1067_VarLibrary2", "id1067k_sleeper_albedo.png")
+    if not all(os.path.exists(x) for x in (fk_p, fs_p, nk_p)):
+        add("FAIL", "Strip LOD jauh bantalan kotor (id1067v_far_kotor_*) tidak ada")
+        return
+    lin = lambda a: np.where(a / 255 <= 0.04045, a / 255 / 12.92, ((a / 255 + 0.055) / 1.055) ** 2.4)
+    lum = lambda a: 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
+    fk = lum(lin(png_pixels(fk_p)[:, :, :3].astype(np.float64)))
+    fs = lum(lin(png_pixels(fs_p)[:, :, :3].astype(np.float64)))
+    nk = lum(lin(png_pixels(nk_p)[:, :, :3].astype(np.float64)))
+    H = fk.shape[0]
+    rows = slice(int((0.5 + 0.15 / 2.4) * H), int((0.5 + 0.40 / 2.4) * H))   # tengah jalur antara rel
+    sl = np.abs(fk[rows] - fs[rows]) > 0.01                                   # ballast identik: beda = piksel bantalan
+    Hn = nk.shape[0]
+    v0, v1 = 0.375 + 0.25 * 0.318, 0.375 + 0.25 * 0.682                       # bidang atas bantalan di R_CONC
+    near = float(nk[int((1 - v1) * Hn):int((1 - v0) * Hn)].mean())
+    far = float(fk[rows][sl].mean()) if sl.any() else 0.0
+    d = abs(far / near - 1) if near > 0 else 1.0
+    add("PASS" if d <= 0.20 else "FAIL", f"Bantalan kotor dekat vs strip LOD jauh: albedo linear {near:.3f} vs {far:.3f} (selisih {d * 100:.0f}%, batas 20%)")
 
 def write_report(table, dt):
     order = {"BLOCK": 0, "FAIL": 1, "WARN": 2, "PASS": 3, "INFO": 4}
@@ -627,11 +740,14 @@ def write_report(table, dt):
         L.append(f"{n:36} {t:7d}  {m}  |  {d}")
     L.append("")
     L.append("TEKSTUR: paket utama 2 atlas x 3 peta 2048x2048 (rel; ballast dengan tinggi parallax di alpha normal).")
-    L.append("         VarLibrary: 3 warna ballast x 3 peta 2048x2048 + 3 strip LOD jauh x 3 peta 2048x512.")
+    L.append("         VarLibrary: 6 tile ballast (baru/standar/lama/tanah/lumpur/rumput) x 3 peta 2048x2048 +")
+    L.append("         9 strip LOD jauh x 3 peta 2048x512 (standar/baru/lama/kotor/tanah/lumpur/rumput/relkarat/relbaru).")
+    L.append("         RailLibKarat/RailLibBaru: salinan FBX rel MeshLibrary + atlas rel kondisi 3 peta 2048x2048.")
     L.append("         Mesin wesel: 1 atlas x 3 peta 1024x1024 (cat kuning, galvanis, besi cor, stang/karet/beton).")
     L.append("         VarLibrary2: atlas kayu id1067w_wood 2048x2048 (4 varian papan, serat ujung, pelat landas/tirpon) +")
     L.append("         atlas bantalan kotor id1067k_sleeper 2048x2048 (salinan atlas rel, region beton dikotori).")
-    L.append("SUARA:   Mesin wesel: id1067_pm_throw.wav, mono PCM 16-bit 44,1 kHz, 4,75 s, disintesis (bukan rekaman pihak ketiga).")
+    L.append("SUARA:   Mesin wesel: id1067_pm_throw.wav, mono PCM 16-bit 44,1 kHz, 4,75 s, dari bahan suara AI")
+    L.append("         (source/sound_sources/pm_throw_ai_mentah.wav) yang diperpanjang agar hentakan kunci di 3,6 s; cadangan: sintesis.")
     L.append("MATERIAL: id1067_rail.m.pbrmetal (rel, lidah, check/wing rail, bantalan, penambat, strip LOD jauh ballast),")
     L.append("          id1067_ballast.m.pbrmetal (ballast). Mesh ballast LOD1/LOD2 memakai keduanya (2 draw call).")
     L.append("")

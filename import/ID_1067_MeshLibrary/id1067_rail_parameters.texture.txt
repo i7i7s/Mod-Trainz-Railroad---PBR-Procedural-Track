@@ -1,0 +1,4 @@
+Primary=id1067_rail_parameters.png
+Alpha=id1067_rail_parameters.png
+Tile=st
+UsageHint=parameter

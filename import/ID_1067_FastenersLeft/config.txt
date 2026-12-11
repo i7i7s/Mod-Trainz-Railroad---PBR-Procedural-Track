@@ -1,0 +1,112 @@
+kuid                                    <kuid2:821653:252525231:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Fasteners Left"
+kind                                    "procedural-track"
+istrack                                 0
+trainz-build                            4.6
+category-class                          "TR"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+track-type                              "chairs-left"
+enable-pfx-collisions                   0
+
+mesh-table
+{
+  chairs-left-lod0
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_fasteners_left_lod0.trainzmesh"
+  }
+  chairs-left-lod1
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_fasteners_left_lod1.trainzmesh"
+  }
+  chairs-left-lod2
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_fasteners_left_lod2.trainzmesh"
+  }
+  chair_single
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_fastener_single_left.trainzmesh"
+  }
+  blade_slidechair
+  {
+    mesh-asset                          <kuid2:821653:252525226:1>
+    mesh                                "id1067_slidechair_left.trainzmesh"
+  }
+}
+
+track
+{
+  mesh-length                         3.0
+  padding-length                      0.600
+  spacing-length-before               0.175
+  spacing-length-after                0.175
+  adjust-cross-section-to-ground      0
+  dont-scale-mesh-to-fit-length       0
+  track-lod-tree
+  {
+    lod-length                          2
+    high-detail
+    {
+      lod-distance                        120
+      high-detail
+      {
+        subdivisions                        5
+        mesh                                "chair_single"
+      }
+      low-detail
+      {
+      }
+    }
+    low-detail
+    {
+      lod-distance                        120
+      high-detail
+      {
+        lod-distance                        50
+        high-detail
+        {
+          lod-distance                        15
+          high-detail
+          {
+            mesh                                "chairs-left-lod0"
+          }
+          low-detail
+          {
+            mesh                                "chairs-left-lod1"
+          }
+        }
+        low-detail
+        {
+          mesh                                "chairs-left-lod2"
+        }
+      }
+      low-detail
+      {
+      }
+    }
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+kuid-table
+{
+  0                                   <kuid2:821653:252525226:1>
+}

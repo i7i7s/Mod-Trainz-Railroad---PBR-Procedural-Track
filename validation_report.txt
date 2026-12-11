@@ -1,38 +1,14 @@
 LAPORAN PEMERIKSAAN - ID Track 1067 Concrete PBR
-Dibuat: 2026-12-10 16:38:40 oleh source/validate_package.py (22.3s)
+Dibuat: 2026-12-11 20:38:05 oleh source/validate_package.py (29.1s)
 
 STATUS: paket diperiksa secara LOKAL (file, config, FBX, PNG, geometri di Blender).
         BELUM diimpor ke Content Manager dan BELUM diuji di Surveyor/Driver, karena Trainz tidak
         dapat diakses dari lingkungan pembuatan ini. Tidak ada klaim bebas error Content Manager.
 
-Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
+Ringkasan: BLOCK=0, FAIL=0, WARN=2, PASS=1296, INFO=40
 
-[WARN] Privasi: 123 dari 227 file di import/ dan previews/ memuat path folder pengguna atau nama akun (per jenis: {'.jpg': 27, '.fbx': 81, '.png': 15}). Akan FAIL mulai batch A3; perbaikan: metadata render dimatikan (A0) dan build penuh dari path netral (A3)
-[WARN] Tekstur rel menyambung antar potongan: RAIL_PIECE 1.5 / U_RAIL 2.0 = 0.750 (harus bilangan bulat; perbaikan U_RAIL = 1,5 di A2)
-[WARN] Bantalan vs target WIKA N-67 (A1): tinggi 0.2/0.17 (target 0.21/0.19), lebar bawah 0.26/0.26 (target 0.25/0.226), lebar atas target 0.15
-[WARN] Kaki klip ke kaki rel = 5.97 mm (target 0-1,5 mm; FAIL mulai A2)
-[WARN] Tinggi klip di atas bantalan = 74.7 mm (target <= 60 mm; FAIL mulai A2)
-[WARN] Ballast 'normal': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:1.82 (FAIL mulai A1)
-[WARN] Ballast normal: lebar bahu 0.35 m (target 0,50 m, PM 60 hal. 56; FAIL mulai A1)
 [WARN] Ballast 'tertimbun': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:1.5 (varian; belum dijadwalkan)
 [WARN] Ballast 'tinggi': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:1.5 (varian; belum dijadwalkan)
-[WARN] Strip LOD jauh (work/far_*.npz) lebih baru dari atlas rel dan geometri; usang: ['far_strip.npz']. Tahap geo dijalankan lagi setelah bake strip jauh; aman jika bentuk bantalan tidak berubah, wajib dibake ulang di A1
-[WARN] ID_1067_MeshLibrary/id1067_rail_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 40.4% piksel (batas 2%); albedo logam rata-rata sRGB 168 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_MeshLibrary/id1067_rail_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 74.8% piksel (batas 2%) (FAIL mulai A2)
-[WARN] ID_1067_MeshLibrary/id1067_rail_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 3.8% piksel (batas 2%); albedo logam rata-rata sRGB 169 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_PointMachine_Kanan/id1067_pm_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 13.2% piksel (batas 2%); albedo logam rata-rata sRGB 198 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_PointMachine_Kiri/id1067_pm_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 13.2% piksel (batas 2%); albedo logam rata-rata sRGB 198 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary/id1067v_far_baru_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 3.8% piksel (batas 2%); albedo logam rata-rata sRGB 169 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary/id1067v_far_lama_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 3.8% piksel (batas 2%); albedo logam rata-rata sRGB 169 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary/id1067v_far_standar_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 3.8% piksel (batas 2%); albedo logam rata-rata sRGB 169 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 40.4% piksel (batas 2%); albedo logam rata-rata sRGB 168 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 74.8% piksel (batas 2%) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 3.8% piksel (batas 2%); albedo logam rata-rata sRGB 169 (batas >= 170) (FAIL mulai A2)
-[WARN] ID_1067_VarLibrary2/id1067w_wood_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 9.4% piksel (batas 2%); albedo logam rata-rata sRGB 173 (batas >= 170) (FAIL mulai A2)
-[WARN] Seam tile ID_1067_MeshLibrary/id1067_ballast_albedo.png: rasio tepi/dalam 4.56 (U), 4.14 (V); target < 1,5 (perbaikan di A3)
-[WARN] Seam tile ID_1067_VarLibrary/id1067v_ballast_baru_albedo.png: rasio tepi/dalam 4.69 (U), 4.23 (V); target < 1,5 (perbaikan di A3)
-[WARN] Seam tile ID_1067_VarLibrary/id1067v_ballast_lama_albedo.png: rasio tepi/dalam 4.54 (U), 4.13 (V); target < 1,5 (perbaikan di A3)
-[WARN] Seam tile ID_1067_VarLibrary/id1067v_ballast_standar_albedo.png: rasio tepi/dalam 4.56 (U), 4.14 (V); target < 1,5 (perbaikan di A3)
 [PASS] ID_1067_MeshLibrary: kind = mesh
 [PASS] ID_1067_MeshLibrary: trainz-build = 4.6
 [PASS] ID_1067_MeshLibrary: username ada
@@ -185,7 +161,69 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_Track_KayuTanpaBallast: istrack = 1
 [PASS] ID_1067_Track_KayuTanpaBallast: username ada
 [PASS] ID_1067_Track_KayuTanpaBallast: thumbnail.jpg (JPEG) ada
-[PASS] Semua 27 KUID unik
+[PASS] ID_1067_RailLibKarat: kind = mesh
+[PASS] ID_1067_RailLibKarat: trainz-build = 4.6
+[PASS] ID_1067_RailLibKarat: username ada
+[PASS] ID_1067_RailLibKarat: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_RailLeftKarat: kind = procedural-track
+[PASS] ID_1067_RailLeftKarat: trainz-build = 4.6
+[PASS] ID_1067_RailLeftKarat: track-type = rail-left
+[PASS] ID_1067_RailLeftKarat: istrack = 0
+[PASS] ID_1067_RailLeftKarat: username ada
+[PASS] ID_1067_RailLeftKarat: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_RailRightKarat: kind = procedural-track
+[PASS] ID_1067_RailRightKarat: trainz-build = 4.6
+[PASS] ID_1067_RailRightKarat: track-type = rail-right
+[PASS] ID_1067_RailRightKarat: istrack = 0
+[PASS] ID_1067_RailRightKarat: username ada
+[PASS] ID_1067_RailRightKarat: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_RailLibBaru: kind = mesh
+[PASS] ID_1067_RailLibBaru: trainz-build = 4.6
+[PASS] ID_1067_RailLibBaru: username ada
+[PASS] ID_1067_RailLibBaru: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_RailLeftBaru: kind = procedural-track
+[PASS] ID_1067_RailLeftBaru: trainz-build = 4.6
+[PASS] ID_1067_RailLeftBaru: track-type = rail-left
+[PASS] ID_1067_RailLeftBaru: istrack = 0
+[PASS] ID_1067_RailLeftBaru: username ada
+[PASS] ID_1067_RailLeftBaru: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_RailRightBaru: kind = procedural-track
+[PASS] ID_1067_RailRightBaru: trainz-build = 4.6
+[PASS] ID_1067_RailRightBaru: track-type = rail-right
+[PASS] ID_1067_RailRightBaru: istrack = 0
+[PASS] ID_1067_RailRightBaru: username ada
+[PASS] ID_1067_RailRightBaru: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_Track_Tanah: kind = procedural-track
+[PASS] ID_1067_Track_Tanah: trainz-build = 4.6
+[PASS] ID_1067_Track_Tanah: track-type = ballast
+[PASS] ID_1067_Track_Tanah: istrack = 1
+[PASS] ID_1067_Track_Tanah: username ada
+[PASS] ID_1067_Track_Tanah: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_Track_Lumpur: kind = procedural-track
+[PASS] ID_1067_Track_Lumpur: trainz-build = 4.6
+[PASS] ID_1067_Track_Lumpur: track-type = ballast
+[PASS] ID_1067_Track_Lumpur: istrack = 1
+[PASS] ID_1067_Track_Lumpur: username ada
+[PASS] ID_1067_Track_Lumpur: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_Track_Rumput: kind = procedural-track
+[PASS] ID_1067_Track_Rumput: trainz-build = 4.6
+[PASS] ID_1067_Track_Rumput: track-type = ballast
+[PASS] ID_1067_Track_Rumput: istrack = 1
+[PASS] ID_1067_Track_Rumput: username ada
+[PASS] ID_1067_Track_Rumput: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_Track_RelKarat: kind = procedural-track
+[PASS] ID_1067_Track_RelKarat: trainz-build = 4.6
+[PASS] ID_1067_Track_RelKarat: track-type = ballast
+[PASS] ID_1067_Track_RelKarat: istrack = 1
+[PASS] ID_1067_Track_RelKarat: username ada
+[PASS] ID_1067_Track_RelKarat: thumbnail.jpg (JPEG) ada
+[PASS] ID_1067_Track_RelBaru: kind = procedural-track
+[PASS] ID_1067_Track_RelBaru: trainz-build = 4.6
+[PASS] ID_1067_Track_RelBaru: track-type = ballast
+[PASS] ID_1067_Track_RelBaru: istrack = 1
+[PASS] ID_1067_Track_RelBaru: username ada
+[PASS] ID_1067_Track_RelBaru: thumbnail.jpg (JPEG) ada
+[PASS] Semua 38 KUID unik
 [PASS] Format KUID valid
 [PASS] ID_1067_MeshLibrary: semua mesh-asset/spline-kuid tercantum di kuid-table
 [PASS] ID_1067_MeshLibrary: kuid-table hanya berisi aset dalam paket
@@ -241,6 +279,28 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_FastenersKayuRight: kuid-table hanya berisi aset dalam paket
 [PASS] ID_1067_Track_KayuTanpaBallast: semua mesh-asset/spline-kuid tercantum di kuid-table
 [PASS] ID_1067_Track_KayuTanpaBallast: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailLibKarat: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailLibKarat: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailLeftKarat: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailLeftKarat: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailRightKarat: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailRightKarat: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailLibBaru: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailLibBaru: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailLeftBaru: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailLeftBaru: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_RailRightBaru: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_RailRightBaru: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_Track_Tanah: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_Track_Tanah: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_Track_Lumpur: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_Track_Lumpur: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_Track_Rumput: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_Track_Rumput: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_Track_RelKarat: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_Track_RelKarat: kuid-table hanya berisi aset dalam paket
+[PASS] ID_1067_Track_RelBaru: semua mesh-asset/spline-kuid tercantum di kuid-table
+[PASS] ID_1067_Track_RelBaru: kuid-table hanya berisi aset dalam paket
 [PASS] ID_1067_Track: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
 [PASS] ID_1067_Track: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
 [PASS] ID_1067_Track: rail_left visual-only 1 & use-same-direction 1
@@ -397,6 +457,71 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_Track_KayuTanpaBallast: chairs_right visual-only 1 & use-same-direction 1
 [PASS] ID_1067_Track_KayuTanpaBallast: track-gauge = 1.067
 [PASS] ID_1067_Track_KayuTanpaBallast: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
+[PASS] ID_1067_Track_Tanah: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
+[PASS] ID_1067_Track_Tanah: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Tanah: rail_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Tanah: rail_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Tanah: rail_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Tanah: sleepers lateral-offset +0.0000 (harapan +0.0000 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Tanah: sleepers visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Tanah: chairs_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Tanah: chairs_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Tanah: chairs_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Tanah: chairs_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Tanah: track-gauge = 1.067
+[PASS] ID_1067_Track_Tanah: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
+[PASS] ID_1067_Track_Lumpur: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
+[PASS] ID_1067_Track_Lumpur: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Lumpur: rail_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Lumpur: rail_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Lumpur: rail_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Lumpur: sleepers lateral-offset +0.0000 (harapan +0.0000 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Lumpur: sleepers visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Lumpur: chairs_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Lumpur: chairs_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Lumpur: chairs_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Lumpur: chairs_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Lumpur: track-gauge = 1.067
+[PASS] ID_1067_Track_Lumpur: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
+[PASS] ID_1067_Track_Rumput: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
+[PASS] ID_1067_Track_Rumput: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Rumput: rail_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Rumput: rail_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Rumput: rail_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Rumput: sleepers lateral-offset +0.0000 (harapan +0.0000 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Rumput: sleepers visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Rumput: chairs_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Rumput: chairs_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Rumput: chairs_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_Rumput: chairs_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_Rumput: track-gauge = 1.067
+[PASS] ID_1067_Track_Rumput: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
+[PASS] ID_1067_Track_RelKarat: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
+[PASS] ID_1067_Track_RelKarat: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelKarat: rail_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelKarat: rail_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelKarat: rail_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelKarat: sleepers lateral-offset +0.0000 (harapan +0.0000 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelKarat: sleepers visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelKarat: chairs_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelKarat: chairs_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelKarat: chairs_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelKarat: chairs_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelKarat: track-gauge = 1.067
+[PASS] ID_1067_Track_RelKarat: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
+[PASS] ID_1067_Track_RelBaru: attached-splines lengkap ['rail_left', 'rail_right', 'sleepers', 'chairs_left', 'chairs_right']
+[PASS] ID_1067_Track_RelBaru: rail_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelBaru: rail_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelBaru: rail_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelBaru: rail_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelBaru: sleepers lateral-offset +0.0000 (harapan +0.0000 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelBaru: sleepers visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelBaru: chairs_left lateral-offset -0.5685 (harapan -0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelBaru: chairs_left visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelBaru: chairs_right lateral-offset +0.5685 (harapan +0.5685 = gauge/2 + lebar kepala/2)
+[PASS] ID_1067_Track_RelBaru: chairs_right visual-only 1 & use-same-direction 1
+[PASS] ID_1067_Track_RelBaru: track-gauge = 1.067
+[PASS] ID_1067_Track_RelBaru: check-gauge = 1.033 (PM 60/2012 3.1.2.8 b.6: wesel R54 lebar 1067 = 1,031..1,043 m)
 [PASS] ID_1067_RailLeft: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
 [PASS] ID_1067_RailRight: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
 [PASS] ID_1067_Sleepers: kunci mesh-table wajib ['sleeper_single']
@@ -409,6 +534,10 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_SleepersKayu: kunci mesh-table wajib ['sleeper_single']
 [PASS] ID_1067_FastenersKayuLeft: kunci mesh-table wajib ['chair_single', 'blade_slidechair']
 [PASS] ID_1067_FastenersKayuRight: kunci mesh-table wajib ['chair_single', 'blade_slidechair']
+[PASS] ID_1067_RailLeftKarat: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
+[PASS] ID_1067_RailRightKarat: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
+[PASS] ID_1067_RailLeftBaru: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
+[PASS] ID_1067_RailRightBaru: kunci mesh-table wajib ['wingrail', 'checkrail', 'blade', 'blade_stretcher']
 [PASS] ID_1067_MeshLibrary/id1067_blade_left: id1067_blade_left.trainzmesh <- ID_1067_MeshLibrary/id1067_blade_left.fbx
 [PASS] ID_1067_MeshLibrary/id1067_blade_right: id1067_blade_right.trainzmesh <- ID_1067_MeshLibrary/id1067_blade_right.fbx
 [PASS] ID_1067_MeshLibrary/id1067_checkrail_left: id1067_checkrail_left.trainzmesh <- ID_1067_MeshLibrary/id1067_checkrail_left.fbx
@@ -483,6 +612,9 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod0: id1067v_baru_tinggi_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_tinggi_lod0.fbx
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod1: id1067v_baru_tinggi_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_tinggi_lod1.fbx
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod2: id1067v_baru_tinggi_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_tinggi_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod0: id1067v_kotor_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod1: id1067v_kotor_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod2: id1067v_kotor_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod2.fbx
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod0: id1067v_lama_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_normal_lod0.fbx
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod1: id1067v_lama_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_normal_lod1.fbx
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod2: id1067v_lama_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_normal_lod2.fbx
@@ -492,12 +624,27 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod0: id1067v_lama_tinggi_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_tinggi_lod0.fbx
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod1: id1067v_lama_tinggi_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_tinggi_lod1.fbx
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod2: id1067v_lama_tinggi_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_lama_tinggi_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod0: id1067v_lumpur_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod1: id1067v_lumpur_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod2: id1067v_lumpur_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod0: id1067v_relbaru_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod1: id1067v_relbaru_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod2: id1067v_relbaru_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod0: id1067v_relkarat_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod1: id1067v_relkarat_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod2: id1067v_relkarat_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod0: id1067v_rumput_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod1: id1067v_rumput_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod2: id1067v_rumput_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod2.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod0: id1067v_standar_tertimbun_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tertimbun_lod0.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod1: id1067v_standar_tertimbun_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tertimbun_lod1.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod2: id1067v_standar_tertimbun_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tertimbun_lod2.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod0: id1067v_standar_tinggi_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tinggi_lod0.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod1: id1067v_standar_tinggi_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tinggi_lod1.fbx
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod2: id1067v_standar_tinggi_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_standar_tinggi_lod2.fbx
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod0: id1067v_tanah_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod0.fbx
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod1: id1067v_tanah_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod1.fbx
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod2: id1067v_tanah_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod2.fbx
 [PASS] ID_1067_Track_Baru/track-lod0: id1067v_baru_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_normal_lod0.fbx
 [PASS] ID_1067_Track_Baru/track-lod1: id1067v_baru_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_normal_lod1.fbx
 [PASS] ID_1067_Track_Baru/track-lod2: id1067v_baru_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_baru_normal_lod2.fbx
@@ -557,9 +704,9 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_SleepersKotor/sleepers-lod1: id1067k_sleepers_lod1.trainzmesh <- ID_1067_VarLibrary2/id1067k_sleepers_lod1.fbx
 [PASS] ID_1067_SleepersKotor/sleepers-lod2: id1067k_sleepers_lod2.trainzmesh <- ID_1067_VarLibrary2/id1067k_sleepers_lod2.fbx
 [PASS] ID_1067_SleepersKotor/sleeper_single: id1067k_sleeper_single.trainzmesh <- ID_1067_VarLibrary2/id1067k_sleeper_single.fbx
-[PASS] ID_1067_Track_BantalanKotor/track-lod0: id1067_track_lod0.trainzmesh <- ID_1067_MeshLibrary/id1067_track_lod0.fbx
-[PASS] ID_1067_Track_BantalanKotor/track-lod1: id1067_track_lod1.trainzmesh <- ID_1067_MeshLibrary/id1067_track_lod1.fbx
-[PASS] ID_1067_Track_BantalanKotor/track-lod2: id1067_track_lod2.trainzmesh <- ID_1067_MeshLibrary/id1067_track_lod2.fbx
+[PASS] ID_1067_Track_BantalanKotor/track-lod0: id1067v_kotor_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod0.fbx
+[PASS] ID_1067_Track_BantalanKotor/track-lod1: id1067v_kotor_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod1.fbx
+[PASS] ID_1067_Track_BantalanKotor/track-lod2: id1067v_kotor_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_kotor_normal_lod2.fbx
 [PASS] ID_1067_SleepersTanpaBallast/sleepers-lod0: id1067_sleepers_lod0.trainzmesh <- ID_1067_MeshLibrary/id1067_sleepers_lod0.fbx
 [PASS] ID_1067_SleepersTanpaBallast/sleepers-lod1: id1067_sleepers_lod1.trainzmesh <- ID_1067_MeshLibrary/id1067_sleepers_lod1.fbx
 [PASS] ID_1067_SleepersTanpaBallast/sleepers-lod2: id1067_sleepers_lod2.trainzmesh <- ID_1067_MeshLibrary/id1067_sleepers_lod2.fbx
@@ -580,6 +727,83 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_FastenersKayuRight/chair_single: id1067w_tieplate_single_right.trainzmesh <- ID_1067_VarLibrary2/id1067w_tieplate_single_right.fbx
 [PASS] ID_1067_FastenersKayuRight/blade_slidechair: id1067w_slidechair_right.trainzmesh <- ID_1067_VarLibrary2/id1067w_slidechair_right.fbx
 [PASS] ID_1067_Track_KayuTanpaBallast/track-none: id1067n_none.trainzmesh <- ID_1067_VarLibrary2/id1067n_none.fbx
+[PASS] ID_1067_RailLibKarat/id1067_blade_left: id1067_blade_left.trainzmesh <- ID_1067_RailLibKarat/id1067_blade_left.fbx
+[PASS] ID_1067_RailLibKarat/id1067_blade_right: id1067_blade_right.trainzmesh <- ID_1067_RailLibKarat/id1067_blade_right.fbx
+[PASS] ID_1067_RailLibKarat/id1067_checkrail_left: id1067_checkrail_left.trainzmesh <- ID_1067_RailLibKarat/id1067_checkrail_left.fbx
+[PASS] ID_1067_RailLibKarat/id1067_checkrail_right: id1067_checkrail_right.trainzmesh <- ID_1067_RailLibKarat/id1067_checkrail_right.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod0: id1067_rail_left_lod0.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod0.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod1: id1067_rail_left_lod1.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod1.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod2: id1067_rail_left_lod2.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod2.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod0: id1067_rail_right_lod0.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod0.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod1: id1067_rail_right_lod1.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod1.fbx
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod2: id1067_rail_right_lod2.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod2.fbx
+[PASS] ID_1067_RailLibKarat/id1067_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibKarat/id1067_stretcher.fbx
+[PASS] ID_1067_RailLibKarat/id1067_wingrail_left: id1067_wingrail_left.trainzmesh <- ID_1067_RailLibKarat/id1067_wingrail_left.fbx
+[PASS] ID_1067_RailLibKarat/id1067_wingrail_right: id1067_wingrail_right.trainzmesh <- ID_1067_RailLibKarat/id1067_wingrail_right.fbx
+[PASS] ID_1067_RailLeftKarat/rail_left-lod0: id1067_rail_left_lod0.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod0.fbx
+[PASS] ID_1067_RailLeftKarat/rail_left-lod1: id1067_rail_left_lod1.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod1.fbx
+[PASS] ID_1067_RailLeftKarat/rail_left-lod2: id1067_rail_left_lod2.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_left_lod2.fbx
+[PASS] ID_1067_RailLeftKarat/wingrail: id1067_wingrail_left.trainzmesh <- ID_1067_RailLibKarat/id1067_wingrail_left.fbx
+[PASS] ID_1067_RailLeftKarat/checkrail: id1067_checkrail_left.trainzmesh <- ID_1067_RailLibKarat/id1067_checkrail_left.fbx
+[PASS] ID_1067_RailLeftKarat/blade: id1067_blade_left.trainzmesh <- ID_1067_RailLibKarat/id1067_blade_left.fbx
+[PASS] ID_1067_RailLeftKarat/blade: anim 'id1067_blade_left_scene.kin' akan dibuat CM dari take 'Scene' di id1067_blade_left.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailLeftKarat/blade_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibKarat/id1067_stretcher.fbx
+[PASS] ID_1067_RailLeftKarat/blade_stretcher: anim 'id1067_stretcher_scene.kin' akan dibuat CM dari take 'Scene' di id1067_stretcher.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailRightKarat/rail_right-lod0: id1067_rail_right_lod0.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod0.fbx
+[PASS] ID_1067_RailRightKarat/rail_right-lod1: id1067_rail_right_lod1.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod1.fbx
+[PASS] ID_1067_RailRightKarat/rail_right-lod2: id1067_rail_right_lod2.trainzmesh <- ID_1067_RailLibKarat/id1067_rail_right_lod2.fbx
+[PASS] ID_1067_RailRightKarat/wingrail: id1067_wingrail_right.trainzmesh <- ID_1067_RailLibKarat/id1067_wingrail_right.fbx
+[PASS] ID_1067_RailRightKarat/checkrail: id1067_checkrail_right.trainzmesh <- ID_1067_RailLibKarat/id1067_checkrail_right.fbx
+[PASS] ID_1067_RailRightKarat/blade: id1067_blade_right.trainzmesh <- ID_1067_RailLibKarat/id1067_blade_right.fbx
+[PASS] ID_1067_RailRightKarat/blade: anim 'id1067_blade_right_scene.kin' akan dibuat CM dari take 'Scene' di id1067_blade_right.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailRightKarat/blade_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibKarat/id1067_stretcher.fbx
+[PASS] ID_1067_RailRightKarat/blade_stretcher: anim 'id1067_stretcher_scene.kin' akan dibuat CM dari take 'Scene' di id1067_stretcher.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailLibBaru/id1067_blade_left: id1067_blade_left.trainzmesh <- ID_1067_RailLibBaru/id1067_blade_left.fbx
+[PASS] ID_1067_RailLibBaru/id1067_blade_right: id1067_blade_right.trainzmesh <- ID_1067_RailLibBaru/id1067_blade_right.fbx
+[PASS] ID_1067_RailLibBaru/id1067_checkrail_left: id1067_checkrail_left.trainzmesh <- ID_1067_RailLibBaru/id1067_checkrail_left.fbx
+[PASS] ID_1067_RailLibBaru/id1067_checkrail_right: id1067_checkrail_right.trainzmesh <- ID_1067_RailLibBaru/id1067_checkrail_right.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod0: id1067_rail_left_lod0.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod0.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod1: id1067_rail_left_lod1.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod1.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod2: id1067_rail_left_lod2.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod2.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod0: id1067_rail_right_lod0.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod0.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod1: id1067_rail_right_lod1.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod1.fbx
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod2: id1067_rail_right_lod2.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod2.fbx
+[PASS] ID_1067_RailLibBaru/id1067_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibBaru/id1067_stretcher.fbx
+[PASS] ID_1067_RailLibBaru/id1067_wingrail_left: id1067_wingrail_left.trainzmesh <- ID_1067_RailLibBaru/id1067_wingrail_left.fbx
+[PASS] ID_1067_RailLibBaru/id1067_wingrail_right: id1067_wingrail_right.trainzmesh <- ID_1067_RailLibBaru/id1067_wingrail_right.fbx
+[PASS] ID_1067_RailLeftBaru/rail_left-lod0: id1067_rail_left_lod0.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod0.fbx
+[PASS] ID_1067_RailLeftBaru/rail_left-lod1: id1067_rail_left_lod1.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod1.fbx
+[PASS] ID_1067_RailLeftBaru/rail_left-lod2: id1067_rail_left_lod2.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_left_lod2.fbx
+[PASS] ID_1067_RailLeftBaru/wingrail: id1067_wingrail_left.trainzmesh <- ID_1067_RailLibBaru/id1067_wingrail_left.fbx
+[PASS] ID_1067_RailLeftBaru/checkrail: id1067_checkrail_left.trainzmesh <- ID_1067_RailLibBaru/id1067_checkrail_left.fbx
+[PASS] ID_1067_RailLeftBaru/blade: id1067_blade_left.trainzmesh <- ID_1067_RailLibBaru/id1067_blade_left.fbx
+[PASS] ID_1067_RailLeftBaru/blade: anim 'id1067_blade_left_scene.kin' akan dibuat CM dari take 'Scene' di id1067_blade_left.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailLeftBaru/blade_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibBaru/id1067_stretcher.fbx
+[PASS] ID_1067_RailLeftBaru/blade_stretcher: anim 'id1067_stretcher_scene.kin' akan dibuat CM dari take 'Scene' di id1067_stretcher.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailRightBaru/rail_right-lod0: id1067_rail_right_lod0.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod0.fbx
+[PASS] ID_1067_RailRightBaru/rail_right-lod1: id1067_rail_right_lod1.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod1.fbx
+[PASS] ID_1067_RailRightBaru/rail_right-lod2: id1067_rail_right_lod2.trainzmesh <- ID_1067_RailLibBaru/id1067_rail_right_lod2.fbx
+[PASS] ID_1067_RailRightBaru/wingrail: id1067_wingrail_right.trainzmesh <- ID_1067_RailLibBaru/id1067_wingrail_right.fbx
+[PASS] ID_1067_RailRightBaru/checkrail: id1067_checkrail_right.trainzmesh <- ID_1067_RailLibBaru/id1067_checkrail_right.fbx
+[PASS] ID_1067_RailRightBaru/blade: id1067_blade_right.trainzmesh <- ID_1067_RailLibBaru/id1067_blade_right.fbx
+[PASS] ID_1067_RailRightBaru/blade: anim 'id1067_blade_right_scene.kin' akan dibuat CM dari take 'Scene' di id1067_blade_right.fbx (helper b.r.* ada)
+[PASS] ID_1067_RailRightBaru/blade_stretcher: id1067_stretcher.trainzmesh <- ID_1067_RailLibBaru/id1067_stretcher.fbx
+[PASS] ID_1067_RailRightBaru/blade_stretcher: anim 'id1067_stretcher_scene.kin' akan dibuat CM dari take 'Scene' di id1067_stretcher.fbx (helper b.r.* ada)
+[PASS] ID_1067_Track_Tanah/track-lod0: id1067v_tanah_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod0.fbx
+[PASS] ID_1067_Track_Tanah/track-lod1: id1067v_tanah_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod1.fbx
+[PASS] ID_1067_Track_Tanah/track-lod2: id1067v_tanah_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_tanah_normal_lod2.fbx
+[PASS] ID_1067_Track_Lumpur/track-lod0: id1067v_lumpur_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod0.fbx
+[PASS] ID_1067_Track_Lumpur/track-lod1: id1067v_lumpur_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod1.fbx
+[PASS] ID_1067_Track_Lumpur/track-lod2: id1067v_lumpur_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_lumpur_normal_lod2.fbx
+[PASS] ID_1067_Track_Rumput/track-lod0: id1067v_rumput_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod0.fbx
+[PASS] ID_1067_Track_Rumput/track-lod1: id1067v_rumput_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod1.fbx
+[PASS] ID_1067_Track_Rumput/track-lod2: id1067v_rumput_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_rumput_normal_lod2.fbx
+[PASS] ID_1067_Track_RelKarat/track-lod0: id1067v_relkarat_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod0.fbx
+[PASS] ID_1067_Track_RelKarat/track-lod1: id1067v_relkarat_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod1.fbx
+[PASS] ID_1067_Track_RelKarat/track-lod2: id1067v_relkarat_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_relkarat_normal_lod2.fbx
+[PASS] ID_1067_Track_RelBaru/track-lod0: id1067v_relbaru_normal_lod0.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod0.fbx
+[PASS] ID_1067_Track_RelBaru/track-lod1: id1067v_relbaru_normal_lod1.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod1.fbx
+[PASS] ID_1067_Track_RelBaru/track-lod2: id1067v_relbaru_normal_lod2.trainzmesh <- ID_1067_VarLibrary/id1067v_relbaru_normal_lod2.fbx
 [PASS] ID_1067_MeshLibrary: 30 FBX, semuanya direferensikan
 [PASS] ID_1067_MeshLibrary/id1067_blade_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_MeshLibrary/id1067_blade_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
@@ -633,7 +857,7 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067_rail_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067_rail_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067_rail_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
-[PASS] ID_1067_VarLibrary: 24 FBX, semuanya direferensikan
+[PASS] ID_1067_VarLibrary: 42 FBX, semuanya direferensikan
 [PASS] ID_1067_VarLibrary/id1067v_baru_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_baru_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_baru.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_baru_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_baru.m.pbrmetal'], 6 tekstur ada di folder
@@ -643,6 +867,9 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod0.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod1.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_baru.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_baru_tinggi_lod2.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_baru.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_kotor.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_kotor_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_kotor.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal', 'id1067v_far_lama.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_lama_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal', 'id1067v_far_lama.m.pbrmetal'], 6 tekstur ada di folder
@@ -652,12 +879,27 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod0.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod1.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal', 'id1067v_far_lama.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_lama_tinggi_lod2.fbx: FBX biner, material ['id1067v_ballast_lama.m.pbrmetal', 'id1067v_far_lama.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_lumpur.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_lumpur.m.pbrmetal', 'id1067v_far_lumpur.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_lumpur_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_lumpur.m.pbrmetal', 'id1067v_far_lumpur.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_relbaru.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relbaru_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_baru.m.pbrmetal', 'id1067v_far_relbaru.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_relkarat.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_relkarat_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_relkarat.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_rumput.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_rumput.m.pbrmetal', 'id1067v_far_rumput.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_rumput_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_rumput.m.pbrmetal', 'id1067v_far_rumput.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod0.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod1.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_standar.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tertimbun_lod2.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_standar.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod0.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod1.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_standar.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_standar_tinggi_lod2.fbx: FBX biner, material ['id1067v_ballast_standar.m.pbrmetal', 'id1067v_far_standar.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod0.fbx: FBX biner, material ['id1067v_ballast_tanah.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod1.fbx: FBX biner, material ['id1067v_ballast_tanah.m.pbrmetal', 'id1067v_far_tanah.m.pbrmetal'], 6 tekstur ada di folder
+[PASS] ID_1067_VarLibrary/id1067v_tanah_normal_lod2.fbx: FBX biner, material ['id1067v_ballast_tanah.m.pbrmetal', 'id1067v_far_tanah.m.pbrmetal'], 6 tekstur ada di folder
 [PASS] ID_1067_VarLibrary/id1067v_ballast_baru_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
 [PASS] id1067v_ballast_baru_albedo.png: ukuran 2048x2048 pangkat dua
 [PASS] id1067v_ballast_baru_albedo.png: albedo RGB tanpa alpha (channels=3)
@@ -680,6 +922,28 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067v_ballast_lama_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067v_ballast_lama_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067v_ballast_lama_parameters.png: ballast dielectric (metallic 0)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_lumpur_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_lumpur_albedo.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_lumpur_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_lumpur_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_lumpur_normal.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_lumpur_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_ballast_lumpur_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_lumpur_parameters.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_lumpur_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_ballast_lumpur_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_ballast_lumpur_parameters.png: ballast dielectric (metallic 0)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_rumput_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_rumput_albedo.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_rumput_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_rumput_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_rumput_normal.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_rumput_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_ballast_rumput_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_rumput_parameters.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_rumput_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_ballast_rumput_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_ballast_rumput_parameters.png: ballast dielectric (metallic 0)
 [PASS] ID_1067_VarLibrary/id1067v_ballast_standar_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
 [PASS] id1067v_ballast_standar_albedo.png: ukuran 2048x2048 pangkat dua
 [PASS] id1067v_ballast_standar_albedo.png: albedo RGB tanpa alpha (channels=3)
@@ -691,6 +955,17 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067v_ballast_standar_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067v_ballast_standar_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067v_ballast_standar_parameters.png: ballast dielectric (metallic 0)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_tanah_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_tanah_albedo.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_tanah_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_tanah_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_tanah_normal.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_tanah_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_ballast_tanah_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_ballast_tanah_parameters.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067v_ballast_tanah_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_ballast_tanah_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_ballast_tanah_parameters.png: ballast dielectric (metallic 0)
 [PASS] ID_1067_VarLibrary/id1067v_far_baru_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
 [PASS] id1067v_far_baru_albedo.png: ukuran 2048x512 pangkat dua
 [PASS] id1067v_far_baru_albedo.png: albedo RGB tanpa alpha (channels=3)
@@ -702,6 +977,17 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067v_far_baru_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067v_far_baru_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067v_far_baru_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_VarLibrary/id1067v_far_kotor_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_kotor_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_kotor_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_kotor_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_kotor_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_kotor_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_kotor_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_kotor_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_kotor_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_kotor_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_kotor_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
 [PASS] ID_1067_VarLibrary/id1067v_far_lama_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
 [PASS] id1067v_far_lama_albedo.png: ukuran 2048x512 pangkat dua
 [PASS] id1067v_far_lama_albedo.png: albedo RGB tanpa alpha (channels=3)
@@ -713,6 +999,50 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067v_far_lama_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067v_far_lama_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067v_far_lama_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_VarLibrary/id1067v_far_lumpur_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_lumpur_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_lumpur_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_lumpur_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_lumpur_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_lumpur_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_lumpur_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_lumpur_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_lumpur_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_lumpur_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_lumpur_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_VarLibrary/id1067v_far_relbaru_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relbaru_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relbaru_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_relbaru_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relbaru_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relbaru_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_relbaru_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relbaru_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relbaru_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_relbaru_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_relbaru_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_VarLibrary/id1067v_far_relkarat_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relkarat_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relkarat_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_relkarat_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relkarat_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relkarat_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_relkarat_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_relkarat_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_relkarat_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_relkarat_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_relkarat_parameters.png: strip LOD jauh rel berkarat tanpa logam (metallic maks 0)
+[PASS] ID_1067_VarLibrary/id1067v_far_rumput_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_rumput_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_rumput_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_rumput_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_rumput_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_rumput_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_rumput_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_rumput_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_rumput_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_rumput_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_rumput_parameters.png: strip LOD jauh rel berkarat tanpa logam (metallic maks 0)
 [PASS] ID_1067_VarLibrary/id1067v_far_standar_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
 [PASS] id1067v_far_standar_albedo.png: ukuran 2048x512 pangkat dua
 [PASS] id1067v_far_standar_albedo.png: albedo RGB tanpa alpha (channels=3)
@@ -724,6 +1054,17 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067v_far_standar_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067v_far_standar_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067v_far_standar_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_VarLibrary/id1067v_far_tanah_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_tanah_albedo.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_tanah_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_VarLibrary/id1067v_far_tanah_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_tanah_normal.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_tanah_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_VarLibrary/id1067v_far_tanah_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067v_far_tanah_parameters.png: ukuran 2048x512 pangkat dua
+[PASS] id1067v_far_tanah_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067v_far_tanah_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067v_far_tanah_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
 [PASS] ID_1067_PointMachine_Kanan: 4 FBX, semuanya direferensikan
 [PASS] ID_1067_PointMachine_Kanan/id1067_pm_kanan_body.fbx: FBX biner, material ['id1067_pm.m.pbrmetal'], 3 tekstur ada di folder
 [PASS] ID_1067_PointMachine_Kanan/id1067_pm_kanan_dummy.fbx: FBX biner, material ['id1067_pm.m.pbrmetal'], 3 tekstur ada di folder
@@ -798,6 +1139,56 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] id1067w_wood_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
 [PASS] id1067w_wood_parameters.png: R emissive = 0 seluruhnya (max 0)
 [PASS] id1067w_wood_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_RailLibKarat: 13 FBX, semuanya direferensikan
+[PASS] ID_1067_RailLibKarat/id1067_blade_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_blade_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_checkrail_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_checkrail_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod0.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod1.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_left_lod2.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod0.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod1.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_right_lod2.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_stretcher.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_wingrail_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_wingrail_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibKarat/id1067_rail_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_albedo.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_RailLibKarat/id1067_rail_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_normal.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_parameters.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067_rail_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067_rail_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
+[PASS] ID_1067_RailLibBaru: 13 FBX, semuanya direferensikan
+[PASS] ID_1067_RailLibBaru/id1067_blade_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_blade_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_checkrail_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_checkrail_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod0.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod1.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_left_lod2.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod0.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod1.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_right_lod2.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_stretcher.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_wingrail_left.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_wingrail_right.fbx: FBX biner, material ['id1067_rail.m.pbrmetal'], 3 tekstur ada di folder
+[PASS] ID_1067_RailLibBaru/id1067_rail_albedo.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_albedo.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_albedo.png: albedo RGB tanpa alpha (channels=3)
+[PASS] ID_1067_RailLibBaru/id1067_rail_normal.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_normal.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_normal.png: NormalMapHint=normalmap
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.texture.txt: Primary/Alpha menunjuk file yang ada
+[PASS] id1067_rail_parameters.png: ukuran 2048x2048 pangkat dua
+[PASS] id1067_rail_parameters.png: RGBA 8-bit (colortype 6) dan Alpha=file yang sama
+[PASS] id1067_rail_parameters.png: R emissive = 0 seluruhnya (max 0)
+[PASS] id1067_rail_parameters.png: alpha metallic memuat logam (255) dan nonlogam (0)
 [PASS] ID_1067_PointMachine_Kanan: trackside +1.75 (positif = kanan jalur)
 [PASS] ID_1067_PointMachine_Kanan: mode0 tampil awal (auto-create 1), mode1 tersembunyi (format KIND MOJunction)
 [PASS] ID_1067_PointMachine_Kanan: mesh-table LOD lengkap (transition 60,250, lod-level {'mode0': '0', 'mode1': '0', 'body': '0', 'rod': '0', 'default-lod1': '1'}) - mencegah VE60
@@ -835,28 +1226,82 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [PASS] Tidak ada face luas nol
 [PASS] Tidak ada bidang horizontal berimpit bantalan vs penambat
 [PASS] Pemindai privasi: uji contoh positif dan negatif
+[PASS] Privasi: 0 dari 364 file di import/ dan previews/ memuat path folder pengguna atau nama akun
 [PASS] Pusat bantalan = jarak bantalan/2 (W_BOT/2 + spacing = 0.3000, pitch/2 = 0.3000)
 [PASS] spacing-length di config sama dengan parameter build
+[PASS] Tekstur rel menyambung antar potongan: RAIL_PIECE 1.5 / U_RAIL 1.5 = 1.000 (harus bilangan bulat; perbaikan U_RAIL = 1,5 di A2)
 [PASS] Gauge LOD0 (interpolasi edge, 14 mm di bawah puncak) = 1.067 m
 [PASS] Gauge LOD1 (interpolasi edge, 14 mm di bawah puncak) = 1.067 m
 [PASS] Gauge LOD2 (interpolasi edge, 14 mm di bawah puncak) = 1.067 m
 [PASS] Puncak rel semua LOD, lidah, check rail, wing rail = 0.3 m
-[PASS] Bantalan di mesh sama dengan parameter: tinggi dudukan 0.2, tengah 0.17, lebar bawah 0.26 (tengah 0.26), atas datar 0.176 m
-[PASS] Dudukan rel datar di |x| 0.36..1.0 m (perlu mencakup 0.428..0.709)
-[PASS] Shoulder tertanam di beton (z min 0.121 < atas bantalan 0.131)
-[PASS] Penambat di dalam bidang atas bantalan: |dy| maks 0.08 m, bidang datar +/-0.088 m (FAIL mulai A1)
-[PASS] Ballast normal: crib mesh 0.07 = CRIB_Z 0.07 (strip jauh dan mesh sama)
-[PASS] Ballast normal: setengah lebar kaki 1.9 m (<= 2,0 m agar jalur ganda 4 m tidak tumpang-tindih)
-[PASS] Ballast 'normal': stang mesin wesel (z bawah 0.085) terlihat (ballast di antara rel sampai z 0.07)
+[PASS] Bantalan di mesh sama dengan parameter: tinggi dudukan 0.21, tengah 0.19, lebar bawah 0.25 (tengah 0.226), atas datar 0.126 m
+[PASS] Bantalan vs WIKA N-67 (SEKUNDER): tinggi 0.21/0.19 (target 0.21/0.19), lebar bawah 0.25/0.226 (target 0.25/0.226), lebar atas 0.150 (target 0.15)
+[PASS] Dudukan rel datar di |x| 0.42..1.0 m (perlu mencakup 0.428..0.709)
+[PASS] Kaki klip ke bibir insulator (5 mm di atas kaki rel) = 0.21 mm (target -0,3..1,5 mm)
+[PASS] Tinggi klip di atas bantalan = 59.7 mm (target <= 60 mm)
+[PASS] Shoulder tertanam di beton (z min 0.101 < atas bantalan 0.131)
+[PASS] Penambat di dalam bidang atas bantalan: |dy| maks 0.06 m, bidang datar +/-0.063 m
+[PASS] Ballast 'normal': lereng tidak lebih curam dari 1:2 (PM 60 3.1.2.3.2) - terjal 1:2.0
+[PASS] Ballast normal: crib mesh 0.08 = CRIB_Z 0.08 (strip jauh dan mesh sama)
+[PASS] Ballast normal: lebar bahu 0.5 m (target 0,50 m, PM 60 hal. 56)
+[PASS] Ballast normal: crib 0.08 m (keputusan B2: 0,080)
+[PASS] Ballast normal: setengah lebar kaki 1.88 m (<= 2,0 m agar jalur ganda 4 m tidak tumpang-tindih)
+[PASS] Ballast 'normal': stang mesin wesel (z bawah 0.085) terlihat (ballast di antara rel sampai z 0.08)
+[PASS] Strip LOD jauh (work/far_*.npz) lebih baru dari atlas rel dan geometri
 [PASS] ID_1067_MeshLibrary/id1067_ballast_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_MeshLibrary/id1067_rail_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 0.8% piksel (batas 2%); albedo logam rata-rata sRGB 186 (batas >= 170)
 [PASS] ID_1067_MeshLibrary/id1067_rail_parameters.png [karat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
 [PASS] ID_1067_MeshLibrary/id1067_rail_parameters.png [beton]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_MeshLibrary/id1067_rail_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_MeshLibrary/id1067_rail_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_PointMachine_Kanan/id1067_pm_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.2% piksel (batas 2%); albedo logam rata-rata sRGB 192 (batas >= 170)
+[PASS] ID_1067_PointMachine_Kiri/id1067_pm_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.2% piksel (batas 2%); albedo logam rata-rata sRGB 192 (batas >= 170)
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 0.8% piksel (batas 2%); albedo logam rata-rata sRGB 186 (batas >= 170)
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.png [karat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.png [beton]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibBaru/id1067_rail_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.png [karat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.png [beton]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_RailLibKarat/id1067_rail_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
 [PASS] ID_1067_VarLibrary/id1067v_ballast_baru_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
 [PASS] ID_1067_VarLibrary/id1067v_ballast_lama_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_lumpur_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_rumput_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
 [PASS] ID_1067_VarLibrary/id1067v_ballast_standar_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_ballast_tanah_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_far_baru_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_kotor_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_lama_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_lumpur_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_relbaru_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_relkarat_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_far_rumput_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary/id1067v_far_standar_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary/id1067v_far_tanah_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [baja]: metallic setengah-setengah (0,05-0,95) 0.8% piksel (batas 2%); albedo logam rata-rata sRGB 186 (batas >= 170)
 [PASS] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [karat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
 [PASS] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [beton]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
-[PASS] Varian ballast: ujung segmen y=0 dan y=-L identik (24/24)
+[PASS] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [penambat]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%)
+[PASS] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png [strip_jauh]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 187 (batas >= 170)
+[PASS] ID_1067_VarLibrary2/id1067w_wood_parameters.png [semua]: metallic setengah-setengah (0,05-0,95) 0.0% piksel (batas 2%); albedo logam rata-rata sRGB 179 (batas >= 170)
+[PASS] Seam tile ID_1067_MeshLibrary/id1067_ballast_albedo.png: rasio tepi/dalam 0.96 (U), 0.90 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_baru_albedo.png: rasio tepi/dalam 0.97 (U), 0.89 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_lama_albedo.png: rasio tepi/dalam 0.95 (U), 0.90 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_standar_albedo.png: rasio tepi/dalam 0.96 (U), 0.90 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_tanah_albedo.png: rasio tepi/dalam 1.04 (U), 1.07 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_lumpur_albedo.png: rasio tepi/dalam 1.05 (U), 1.00 (V); target < 1,5
+[PASS] Seam tile ID_1067_VarLibrary/id1067v_ballast_rumput_albedo.png: rasio tepi/dalam 0.95 (U), 0.96 (V); target < 1,5
+[PASS] Bantalan kotor dekat vs strip LOD jauh: albedo linear 0.211 vs 0.177 (selisih 16%, batas 20%)
+[PASS] ID_1067_RailLibKarat: 13/13 FBX identik byte-per-byte dengan MeshLibrary (harus 13)
+[PASS] ID_1067_RailLibKarat: kepala rel berkarat non-logam (metallic maks 0)
+[PASS] ID_1067_RailLibBaru: 13/13 FBX identik byte-per-byte dengan MeshLibrary (harus 13)
+[PASS] ID_1067_RailLibBaru: kepala rel baru memuat jalur roda logam (42% piksel)
+[PASS] Rel berkarat dekat vs strip LOD jauh: albedo linear 0.063 vs 0.064 (selisih 2%, batas 20%)
+[PASS] Strip LOD jauh rel baru: badan/kaki rel berbeda dari strip ballast baru (55.0% piksel pita rel)
+[PASS] Varian ballast: ujung segmen y=0 dan y=-L identik (42/42)
 [PASS] id1067_pm_kanan_rod: stang menjangkau lidah jauh (2.28..2.4025 m dari pusat mesin) dan lewat di bawah kaki rel (z 0.13 < 0.141)
 [PASS] id1067_pm_kiri_rod: stang menjangkau lidah jauh (2.28..2.4025 m dari pusat mesin) dan lewat di bawah kaki rel (z 0.13 < 0.141)
 [PASS] Bantalan kayu: atas kayu z 0.125 = bawah pelat landas 0.125, atas pelat 0.141 = dasar rel 0.141
@@ -867,22 +1312,37 @@ Ringkasan: BLOCK=0, FAIL=0, WARN=26, PASS=827, INFO=25
 [INFO] ID_1067_VarLibrary/id1067v_ballast_baru_parameters.png: G roughness 211..242, B AO 89..255, A metallic 0..0
 [INFO] ID_1067_VarLibrary/id1067v_ballast_lama_normal.png: alpha = tinggi parallax, rentang 142..244
 [INFO] ID_1067_VarLibrary/id1067v_ballast_lama_parameters.png: G roughness 225..242, B AO 89..255, A metallic 0..0
+[INFO] ID_1067_VarLibrary/id1067v_ballast_lumpur_normal.png: alpha = tinggi parallax, rentang 173..244
+[INFO] ID_1067_VarLibrary/id1067v_ballast_lumpur_parameters.png: G roughness 128..202, B AO 89..255, A metallic 0..0
+[INFO] ID_1067_VarLibrary/id1067v_ballast_rumput_normal.png: alpha = tinggi parallax, rentang 169..244
+[INFO] ID_1067_VarLibrary/id1067v_ballast_rumput_parameters.png: G roughness 220..234, B AO 89..255, A metallic 0..0
 [INFO] ID_1067_VarLibrary/id1067v_ballast_standar_normal.png: alpha = tinggi parallax, rentang 142..244
 [INFO] ID_1067_VarLibrary/id1067v_ballast_standar_parameters.png: G roughness 216..242, B AO 89..255, A metallic 0..0
+[INFO] ID_1067_VarLibrary/id1067v_ballast_tanah_normal.png: alpha = tinggi parallax, rentang 170..244
+[INFO] ID_1067_VarLibrary/id1067v_ballast_tanah_parameters.png: G roughness 220..242, B AO 89..255, A metallic 0..0
 [INFO] ID_1067_VarLibrary/id1067v_far_baru_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary/id1067v_far_kotor_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
 [INFO] ID_1067_VarLibrary/id1067v_far_lama_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary/id1067v_far_lumpur_parameters.png: G roughness 10..233, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary/id1067v_far_relbaru_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary/id1067v_far_relkarat_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..0
+[INFO] ID_1067_VarLibrary/id1067v_far_rumput_parameters.png: G roughness 10..233, B AO 76..255, A metallic 0..0
 [INFO] ID_1067_VarLibrary/id1067v_far_standar_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary/id1067v_far_tanah_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
 [INFO] ID_1067_PointMachine_Kanan/id1067_pm_parameters.png: G roughness 77..229, B AO 166..255, A metallic 0..255
 [INFO] ID_1067_PointMachine_Kiri/id1067_pm_parameters.png: G roughness 77..229, B AO 166..255, A metallic 0..255
 [INFO] ID_1067_VarLibrary2/id1067k_sleeper_parameters.png: G roughness 10..244, B AO 76..255, A metallic 0..255
-[INFO] ID_1067_VarLibrary2/id1067w_wood_parameters.png: G roughness 103..252, B AO 77..255, A metallic 0..255
+[INFO] ID_1067_VarLibrary2/id1067w_wood_parameters.png: G roughness 103..247, B AO 77..255, A metallic 0..255
+[INFO] ID_1067_RailLibKarat/id1067_rail_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
+[INFO] ID_1067_RailLibBaru/id1067_rail_parameters.png: G roughness 10..242, B AO 76..255, A metallic 0..255
 [INFO] Pusat rel = +/-0.5685 m; tinggi kepala rel z = 0.3 m
 [INFO] Lidah: panjang 5.0 m, lebar kepala ujung 0.004 m
-[INFO] Bidang horizontal per komponen (cek z-fighting): {'id1067_sleepers_lod0': [0.101, 0.131], 'id1067_fasteners_left_lod0': [0.141, 0.159, 0.171, 0.181, 0.1891, 0.2055], 'id1067_rail_left_lod0': [0.2998], 'id1067_track_lod0': [0.07, 0.0875]}
-[INFO] Ballast 'normal': crib tengah z 0.07, bahu 0.35 m, lereng terjal 1:1.82, kaki +/-1.9 m, sisa ke atas bantalan min 0.031 m
+[INFO] Bidang horizontal per komponen (cek z-fighting): {'id1067_sleepers_lod0': [0.111, 0.131], 'id1067_fasteners_left_lod0': [0.141, 0.146, 0.159, 0.1638, 0.1639, 0.1641, 0.171, 0.1803, 0.1804, 0.1805], 'id1067_rail_left_lod0': [0.2998], 'id1067_track_lod0': [0.08, 0.0875]}
+[INFO] Tapak klip melintang sampai |x| 0.15301 m dari sumbu rel; kaki klip ke baja kaki rel 5.3 mm (bibir insulator di antaranya)
+[INFO] Ballast 'normal': crib tengah z 0.08, bahu 0.5 m, lereng terjal 1:2.0, kaki +/-1.88 m, sisa ke atas bantalan min 0.031 m
 [INFO] Ballast 'tertimbun': crib tengah z 0.098, bahu 0.55 m, lereng terjal 1:1.5, kaki +/-2.05 m, sisa ke atas bantalan min -0.0215 m
 [INFO] Ballast 'tertimbun': stang mesin wesel (z bawah 0.085) TERTIMBUN (ballast di antara rel sampai z 0.125) - disengaja untuk varian ini
-[INFO] Ballast 'tinggi': crib tengah z 0.095, bahu 0.55 m, lereng terjal 1:1.5, kaki +/-3.05 m, sisa ke atas bantalan min 0.006 m
+[INFO] Ballast 'tinggi': crib tengah z 0.095, bahu 0.55 m, lereng terjal 1:1.5, kaki +/-3.05 m, sisa ke atas bantalan min 0.016 m
 [INFO] Ballast 'tinggi': stang mesin wesel (z bawah 0.085) TERTIMBUN (ballast di antara rel sampai z 0.095) - disengaja untuk varian ini
 [INFO] Bantalan kayu: dasar z -0.005 m (di permukaan tanah), spacing-length 0.19 m
 
@@ -892,13 +1352,13 @@ id1067_blade_left                       1776  id1067_rail.m.pbrmetal  |  Lidah w
 id1067_blade_right                      1776  id1067_rail.m.pbrmetal  |  Lidah wesel right (blade, rotasi -5 derajat / 150 frame)
 id1067_checkrail_left                   2080  id1067_rail.m.pbrmetal  |  Check rail left
 id1067_checkrail_right                  2080  id1067_rail.m.pbrmetal  |  Check rail right
-id1067_fastener_single_left              590  id1067_rail.m.pbrmetal  |  Penambat tunggal left (chair_single)
-id1067_fastener_single_right             590  id1067_rail.m.pbrmetal  |  Penambat tunggal right (chair_single)
-id1067_fasteners_left_lod0              2950  id1067_rail.m.pbrmetal  |  Penambat left LOD0
-id1067_fasteners_left_lod1               510  id1067_rail.m.pbrmetal  |  Penambat left LOD1
+id1067_fastener_single_left             1082  id1067_rail.m.pbrmetal  |  Penambat tunggal left (chair_single)
+id1067_fastener_single_right            1082  id1067_rail.m.pbrmetal  |  Penambat tunggal right (chair_single)
+id1067_fasteners_left_lod0              5410  id1067_rail.m.pbrmetal  |  Penambat left LOD0
+id1067_fasteners_left_lod1               850  id1067_rail.m.pbrmetal  |  Penambat left LOD1
 id1067_fasteners_left_lod2               100  id1067_rail.m.pbrmetal  |  Penambat left LOD2
-id1067_fasteners_right_lod0             2950  id1067_rail.m.pbrmetal  |  Penambat right LOD0
-id1067_fasteners_right_lod1              510  id1067_rail.m.pbrmetal  |  Penambat right LOD1
+id1067_fasteners_right_lod0             5410  id1067_rail.m.pbrmetal  |  Penambat right LOD0
+id1067_fasteners_right_lod1              850  id1067_rail.m.pbrmetal  |  Penambat right LOD1
 id1067_fasteners_right_lod2              100  id1067_rail.m.pbrmetal  |  Penambat right LOD2
 id1067_rail_left_lod0                   1560  id1067_rail.m.pbrmetal  |  Rel left LOD0
 id1067_rail_left_lod1                     96  id1067_rail.m.pbrmetal  |  Rel left LOD1
@@ -910,16 +1370,16 @@ id1067_sleeper_single                     48  id1067_rail.m.pbrmetal  |  Bantala
 id1067_sleepers_lod0                     390  id1067_rail.m.pbrmetal  |  Bantalan beton LOD0 (5 bantalan, 3 m)
 id1067_sleepers_lod1                      50  id1067_rail.m.pbrmetal  |  Bantalan beton LOD1 (5 bantalan, 3 m)
 id1067_sleepers_lod2                      10  id1067_rail.m.pbrmetal  |  Bantalan beton LOD2 (5 bantalan, 3 m)
-id1067_slidechair_left                   300  id1067_rail.m.pbrmetal  |  Pelat geser left (blade_slidechair)
-id1067_slidechair_right                  300  id1067_rail.m.pbrmetal  |  Pelat geser right (blade_slidechair)
+id1067_slidechair_left                   546  id1067_rail.m.pbrmetal  |  Pelat geser left (blade_slidechair)
+id1067_slidechair_right                  546  id1067_rail.m.pbrmetal  |  Pelat geser right (blade_slidechair)
 id1067_stretcher                          36  id1067_rail.m.pbrmetal  |  Batang penghubung lidah (blade_stretcher, translasi +0,5 m X / 150 frame)
-id1067_track_lod0                        168  id1067_ballast.m.pbrmetal  |  Ballast LOD0
-id1067_track_lod1                        120  id1067_ballast.m.pbrmetal, id1067_rail.m.pbrmetal  |  Ballast LOD1 (tengah: strip bantalan+rel hasil bake)
+id1067_track_lod0                        144  id1067_ballast.m.pbrmetal  |  Ballast LOD0
+id1067_track_lod1                         96  id1067_ballast.m.pbrmetal, id1067_rail.m.pbrmetal  |  Ballast LOD1 (tengah: strip bantalan+rel hasil bake)
 id1067_track_lod2                         72  id1067_ballast.m.pbrmetal, id1067_rail.m.pbrmetal  |  Ballast LOD2 (tengah: strip bantalan+rel hasil bake)
 id1067_wingrail_left                    1092  id1067_rail.m.pbrmetal  |  Wing rail left
 id1067_wingrail_right                   1092  id1067_rail.m.pbrmetal  |  Wing rail right
-id1067v_baru_normal_lod0                 168  id1067v_ballast_baru.m.pbrmetal  |  Ballast Baru / profil normal LOD0
-id1067v_baru_normal_lod1                 120  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil normal LOD1
+id1067v_baru_normal_lod0                 144  id1067v_ballast_baru.m.pbrmetal  |  Ballast Baru / profil normal LOD0
+id1067v_baru_normal_lod1                  96  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil normal LOD1
 id1067v_baru_normal_lod2                  72  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil normal LOD2
 id1067v_baru_tertimbun_lod0              192  id1067v_ballast_baru.m.pbrmetal  |  Ballast Baru / profil tertimbun LOD0
 id1067v_baru_tertimbun_lod1              120  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil tertimbun LOD1
@@ -927,8 +1387,11 @@ id1067v_baru_tertimbun_lod2               72  id1067v_ballast_baru.m.pbrmetal, i
 id1067v_baru_tinggi_lod0                 192  id1067v_ballast_baru.m.pbrmetal  |  Ballast Baru / profil tinggi LOD0
 id1067v_baru_tinggi_lod1                 144  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil tinggi LOD1
 id1067v_baru_tinggi_lod2                  96  id1067v_ballast_baru.m.pbrmetal, id1067v_far_baru.m.pbrmetal  |  Ballast Baru / profil tinggi LOD2
-id1067v_lama_normal_lod0                 168  id1067v_ballast_lama.m.pbrmetal  |  Ballast Lama / profil normal LOD0
-id1067v_lama_normal_lod1                 120  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil normal LOD1
+id1067v_kotor_normal_lod0                144  id1067v_ballast_standar.m.pbrmetal  |  Ballast standar / profil normal LOD0, strip jauh bantalan kotor
+id1067v_kotor_normal_lod1                 96  id1067v_ballast_standar.m.pbrmetal, id1067v_far_kotor.m.pbrmetal  |  Ballast standar / profil normal LOD1, strip jauh bantalan kotor
+id1067v_kotor_normal_lod2                 72  id1067v_ballast_standar.m.pbrmetal, id1067v_far_kotor.m.pbrmetal  |  Ballast standar / profil normal LOD2, strip jauh bantalan kotor
+id1067v_lama_normal_lod0                 144  id1067v_ballast_lama.m.pbrmetal  |  Ballast Lama / profil normal LOD0
+id1067v_lama_normal_lod1                  96  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil normal LOD1
 id1067v_lama_normal_lod2                  72  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil normal LOD2
 id1067v_lama_tertimbun_lod0              192  id1067v_ballast_lama.m.pbrmetal  |  Ballast Lama / profil tertimbun LOD0
 id1067v_lama_tertimbun_lod1              120  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil tertimbun LOD1
@@ -936,12 +1399,27 @@ id1067v_lama_tertimbun_lod2               72  id1067v_ballast_lama.m.pbrmetal, i
 id1067v_lama_tinggi_lod0                 192  id1067v_ballast_lama.m.pbrmetal  |  Ballast Lama / profil tinggi LOD0
 id1067v_lama_tinggi_lod1                 144  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil tinggi LOD1
 id1067v_lama_tinggi_lod2                  96  id1067v_ballast_lama.m.pbrmetal, id1067v_far_lama.m.pbrmetal  |  Ballast Lama / profil tinggi LOD2
+id1067v_lumpur_normal_lod0               144  id1067v_ballast_lumpur.m.pbrmetal  |  Varian kondisi lumpur: ballast Berlumpur / profil normal LOD0, strip jauh lumpur
+id1067v_lumpur_normal_lod1                96  id1067v_ballast_lumpur.m.pbrmetal, id1067v_far_lumpur.m.pbrmetal  |  Varian kondisi lumpur: ballast Berlumpur / profil normal LOD1, strip jauh lumpur
+id1067v_lumpur_normal_lod2                72  id1067v_ballast_lumpur.m.pbrmetal, id1067v_far_lumpur.m.pbrmetal  |  Varian kondisi lumpur: ballast Berlumpur / profil normal LOD2, strip jauh lumpur
+id1067v_relbaru_normal_lod0              144  id1067v_ballast_baru.m.pbrmetal  |  Varian kondisi relbaru: ballast Baru / profil normal LOD0, strip jauh relbaru
+id1067v_relbaru_normal_lod1               96  id1067v_ballast_baru.m.pbrmetal, id1067v_far_relbaru.m.pbrmetal  |  Varian kondisi relbaru: ballast Baru / profil normal LOD1, strip jauh relbaru
+id1067v_relbaru_normal_lod2               72  id1067v_ballast_baru.m.pbrmetal, id1067v_far_relbaru.m.pbrmetal  |  Varian kondisi relbaru: ballast Baru / profil normal LOD2, strip jauh relbaru
+id1067v_relkarat_normal_lod0             144  id1067v_ballast_standar.m.pbrmetal  |  Varian kondisi relkarat: ballast Standar / profil normal LOD0, strip jauh relkarat
+id1067v_relkarat_normal_lod1              96  id1067v_ballast_standar.m.pbrmetal, id1067v_far_relkarat.m.pbrmetal  |  Varian kondisi relkarat: ballast Standar / profil normal LOD1, strip jauh relkarat
+id1067v_relkarat_normal_lod2              72  id1067v_ballast_standar.m.pbrmetal, id1067v_far_relkarat.m.pbrmetal  |  Varian kondisi relkarat: ballast Standar / profil normal LOD2, strip jauh relkarat
+id1067v_rumput_normal_lod0               144  id1067v_ballast_rumput.m.pbrmetal  |  Varian kondisi rumput: ballast Berumput / profil normal LOD0, strip jauh rumput
+id1067v_rumput_normal_lod1                96  id1067v_ballast_rumput.m.pbrmetal, id1067v_far_rumput.m.pbrmetal  |  Varian kondisi rumput: ballast Berumput / profil normal LOD1, strip jauh rumput
+id1067v_rumput_normal_lod2                72  id1067v_ballast_rumput.m.pbrmetal, id1067v_far_rumput.m.pbrmetal  |  Varian kondisi rumput: ballast Berumput / profil normal LOD2, strip jauh rumput
 id1067v_standar_tertimbun_lod0           192  id1067v_ballast_standar.m.pbrmetal  |  Ballast Standar / profil tertimbun LOD0
 id1067v_standar_tertimbun_lod1           120  id1067v_ballast_standar.m.pbrmetal, id1067v_far_standar.m.pbrmetal  |  Ballast Standar / profil tertimbun LOD1
 id1067v_standar_tertimbun_lod2            72  id1067v_ballast_standar.m.pbrmetal, id1067v_far_standar.m.pbrmetal  |  Ballast Standar / profil tertimbun LOD2
 id1067v_standar_tinggi_lod0              192  id1067v_ballast_standar.m.pbrmetal  |  Ballast Standar / profil tinggi LOD0
 id1067v_standar_tinggi_lod1              144  id1067v_ballast_standar.m.pbrmetal, id1067v_far_standar.m.pbrmetal  |  Ballast Standar / profil tinggi LOD1
 id1067v_standar_tinggi_lod2               96  id1067v_ballast_standar.m.pbrmetal, id1067v_far_standar.m.pbrmetal  |  Ballast Standar / profil tinggi LOD2
+id1067v_tanah_normal_lod0                144  id1067v_ballast_tanah.m.pbrmetal  |  Varian kondisi tanah: ballast Bertanah / profil normal LOD0, strip jauh tanah
+id1067v_tanah_normal_lod1                 96  id1067v_ballast_tanah.m.pbrmetal, id1067v_far_tanah.m.pbrmetal  |  Varian kondisi tanah: ballast Bertanah / profil normal LOD1, strip jauh tanah
+id1067v_tanah_normal_lod2                 72  id1067v_ballast_tanah.m.pbrmetal, id1067v_far_tanah.m.pbrmetal  |  Varian kondisi tanah: ballast Bertanah / profil normal LOD2, strip jauh tanah
 id1067_pm_kanan_body                     140  id1067_pm.m.pbrmetal  |  Mesin wesel BSG9 kanan LOD0 bagian diam (mesh 'body')
 id1067_pm_kanan_dummy                      2  id1067_pm.m.pbrmetal  |  Dummy mode0/mode1 (2 segitiga 2 cm di dalam pondasi beton, tidak terlihat)
 id1067_pm_kanan_lod1                      72  id1067_pm.m.pbrmetal  |  Mesin wesel BSG9 kanan LOD1 (60-250 m, statis)
@@ -971,17 +1449,20 @@ id1067w_tieplates_right_lod1             350  id1067w_wood.m.pbrmetal  |  Pelat 
 id1067w_tieplates_right_lod2              50  id1067w_wood.m.pbrmetal  |  Pelat landas + tirpon right LOD2
 
 TEKSTUR: paket utama 2 atlas x 3 peta 2048x2048 (rel; ballast dengan tinggi parallax di alpha normal).
-         VarLibrary: 3 warna ballast x 3 peta 2048x2048 + 3 strip LOD jauh x 3 peta 2048x512.
+         VarLibrary: 6 tile ballast (baru/standar/lama/tanah/lumpur/rumput) x 3 peta 2048x2048 +
+         9 strip LOD jauh x 3 peta 2048x512 (standar/baru/lama/kotor/tanah/lumpur/rumput/relkarat/relbaru).
+         RailLibKarat/RailLibBaru: salinan FBX rel MeshLibrary + atlas rel kondisi 3 peta 2048x2048.
          Mesin wesel: 1 atlas x 3 peta 1024x1024 (cat kuning, galvanis, besi cor, stang/karet/beton).
          VarLibrary2: atlas kayu id1067w_wood 2048x2048 (4 varian papan, serat ujung, pelat landas/tirpon) +
          atlas bantalan kotor id1067k_sleeper 2048x2048 (salinan atlas rel, region beton dikotori).
-SUARA:   Mesin wesel: id1067_pm_throw.wav, mono PCM 16-bit 44,1 kHz, 4,75 s, disintesis (bukan rekaman pihak ketiga).
+SUARA:   Mesin wesel: id1067_pm_throw.wav, mono PCM 16-bit 44,1 kHz, 4,75 s, dari bahan suara AI
+         (source/sound_sources/pm_throw_ai_mentah.wav) yang diperpanjang agar hentakan kunci di 3,6 s; cadangan: sintesis.
 MATERIAL: id1067_rail.m.pbrmetal (rel, lidah, check/wing rail, bantalan, penambat, strip LOD jauh ballast),
           id1067_ballast.m.pbrmetal (ballast). Mesh ballast LOD1/LOD2 memakai keduanya (2 draw call).
 
 KETERBATASAN DAN HAL YANG BELUM SELESAI
 =======================================
-1. KUID: user ID 821653, Content ID 252525226..252525232, versi KUID2 1. KUID contoh dari pengguna
+1. KUID: user ID 821653, Content ID 252525226..252525263 (38 aset), versi KUID2 1. KUID contoh dari pengguna
    (<kuid2:821653:2525252262:1>) tidak dipakai karena Content ID-nya melebihi batas wiki N3V
    (1..2147483648). Jika salah satu ID ini sudah dipakai aset lain milik Anda, CM akan menolaknya. Jalankan
    set_kuid.py dengan asset_id_awal lain.
@@ -1003,8 +1484,20 @@ KETERBATASAN DAN HAL YANG BELUM SELESAI
    regangan dari satu mesh dan tekstur betonnya ikut teregang. Penambat tunggal dan pelat geser
    (blade_slidechair) mengikuti format resmi. Wiki N3V menyatakan pelat geser BELUM dirender oleh Trainz.
 8. Tidak ada varian salju (season) dan tidak ada endcap. Keduanya opsional dalam contoh resmi.
-9. Jarak bantalan 0,60 m adalah parameter (P['SLEEPER_PITCH'] di build_asset.py), bukan klaim standar
-   seluruh jalur Indonesia.
+8a. Penambat: e-clip batang 19 mm (Pandrol 18-20 mm), tinggi 59,7 mm di atas bantalan, kaki klip menekan
+    bibir insulator 5 mm di atas kaki rel. Lintasan klip, shoulder (blok dasar + menara mata), dan insulator
+    adalah DUGAAN dari ukuran sekunder, bukan gambar teknik; tapak melintang 109 mm, 14 mm lebih lebar dari
+    angka sekunder e1809 (95 mm). Varian DE clip (keputusan B1) belum dibuat.
+8b. Warna rel: jalur roda sRGB ~189 selebar 32 mm (penilaian visual, belum dicocokkan dengan foto), tepi kepala
+    oksida non-logam, badan karat cokelat tua sRGB (88, 66, 56). Jalur roda di tengah kepala pada kedua rel.
+9. Jarak bantalan 0,60 m mengikuti PM 60/2012 (hal. 9, semua kelas jalan). Ukuran bantalan beton mengikuti
+   N-67 dari brosur WIKA Beton dan tabel makalah Trisakti 2018 (sumber SEKUNDER, bukan gambar teknik resmi):
+   tinggi 210 mm di dudukan rel dan 190 mm di tengah, lebar atas 150 mm, lebar bawah 250 mm di dudukan dan
+   226 mm di tengah. Batas zona datar dudukan (|x| >= 0,42 m) dan tengah (|x| <= 0,22 m) adalah DUGAAN.
+   Ballast profil normal: bahu 50 cm dari ujung bantalan (b = 150 cm dari sumbu) dan lereng 1:2 sesuai
+   PM 60/2012 hal. 27 dan 56. Permukaan ballast di antara bantalan (0,080 m, 5 cm di bawah atas bantalan)
+   adalah kompromi agar stang mesin wesel tetap terlihat; PM 60 meminta ballast rata dengan bantalan, yang
+   didekati varian Tinggi/Tertimbun.
 10. Normal map: konvensi tangent-space Blender (+Y / OpenGL). Wiki texture file menyebut 'ModifyMap=flipgreen'
     hanya untuk sumber seperti 3ds Max yang hijaunya terbalik. Jika di game relief tampak terbalik, tambahkan
     ModifyMap=flipgreen di *_normal.texture.txt.
@@ -1040,8 +1533,11 @@ KETERBATASAN DAN HAL YANG BELUM SELESAI
     SetMeshAnimationFrame saat Init dan sekali lagi 0,5 s kemudian untuk menahan stang di posisinya.
     Durasi gerak lidah procedural diatur engine (animation-loop-speed 0.25 di RailLeft/RailRight) dan
     belum diukur di game. Stang mesin wesel bergerak 4,0 s; samakan lewat throw-time bila perlu.
-    Suara id1067_pm_throw.wav disintesis dengan numpy di build_asset.py (tahap pm_sound), bukan rekaman.
-    Suara ini pendekatan bunyi mesin wesel elektrik, bukan rekaman BSG 9 asli.
+    Suara id1067_pm_throw.wav (sejak 11 Des 2026) dibuat dari bahan suara buatan AI
+    (source/sound_sources/pm_throw_ai_mentah.wav): dijadikan mono 44,1 kHz, bagian motor diperpanjang dengan
+    sambungan crossfade agar hentakan kunci jatuh di 3,6 s (saat stang mengunci). Masih ada dentum kecil
+    sekitar 0,5 s sebelum hentakan kunci (bawaan bahan). Jika bahan AI tidak ada, tahap pm_sound kembali ke
+    suara sintesis numpy. Keduanya pendekatan bunyi mesin wesel elektrik, bukan rekaman BSG 9 asli.
     Orientasi sumbu lokal objek trackside tidak dijelaskan wiki. Model mengasumsikan sumbu +X lokal mengarah
     ke sisi trackside positif. Jika stang mengarah menjauhi jalur di game, balik arah objek di Surveyor atau
     pakai versi sisi lainnya.
@@ -1052,11 +1548,33 @@ KETERBATASAN DAN HAL YANG BELUM SELESAI
     tidak memuat file lisensi.
 18. Varian tambahan (18 Okt 2026): bantalan kotor, tanpa ballast (beton), bantalan kayu tanpa ballast.
     - Bantalan kayu 2000 x 220 x 130 mm, pelat landas + tirpon + klem adalah PENDEKATAN VISUAL ukuran umum
-      bantalan kayu 1067 mm di Indonesia, bukan gambar teknik resmi. Tekstur kayu dibuat prosedural (numpy).
+      bantalan kayu 1067 mm di Indonesia, bukan gambar teknik resmi. Sejak 11 Des 2026 tekstur kayu
+      memakai foto buatan AI (KAYU_BANTALAN_SISI/UJUNG.png, dibuat seamless, satu ulangan 1,0 m) ditambah
+      noda pelat dan tanah prosedural; tampilannya berubah dari versi prosedural sebelumnya. Tanpa foto itu
+      build kembali ke tekstur prosedural.
     - Track tanpa ballast: aset utama (track-type "ballast") hanya berisi bidang 1 mm x 12 m di dalam kaki rel
       kiri. Di celah rel di area frog bidang ini secara teori bisa terlihat sebagai garis 1 mm.
     - Track tanpa ballast tidak punya strip LOD jauh: bantalan digambar sampai 400 m, rel sampai 400 m,
       setelah itu jalur tidak digambar.
-    - Bantalan kotor: strip ballast LOD1/LOD2 (>150 m) masih memakai gambar bantalan bersih.
+    - Bantalan kotor: strip ballast LOD1/LOD2 dibake dari atlas kotor (sejak 11 Des 2026). Selisih kecerahan
+      bantalan dekat vs jauh 16% (batas validator 20%).
     - Ter-commit di Content Manager TRS19 tanpa error (18 Okt 21:07). Belum diuji di Surveyor/Driver.
+19. Varian kondisi (11 Des 2026, KUID 252525253..263): Track_Tanah, Track_Lumpur, Track_Rumput,
+    Track_RelKarat, Track_RelBaru, dengan pustaka rel RailLibKarat/RailLibBaru dan spline rel kiri/kanannya.
+    - Tanah, lumpur, dan rumput adalah TEKSTUR: lapisan tanah di bawah batu memakai foto buatan AI yang dibuat
+      seamless dan dinaikkan agar sela batu tertimbun. Bentuk ballast sama dengan profil normal. Tanah dan
+      lumpur jelas lebih cokelat dari ballast standar (rasio (R-B)/rata-rata 0,20 dan 0,22 vs 0,09; lumpur
+      juga lebih gelap, roughness 0,62). Rumput HALUS: hanya ~2% piksel hijau, karena foto sumbernya sebagian
+      besar batu; yang paling membedakan Track_Rumput adalah rel berkaratnya.
+    - Track_Rumput memakai rel berkarat (jalur jarang dipakai). Rumput hanya warna di sela batu, bukan
+      tanaman 3D.
+    - Rel berkarat: kepala rel berkarat penuh dan non-logam (metallic 0), tanpa jalur roda mengilap. Rel baru:
+      kepala sama dengan paket utama, badan/kaki/tepi kepala diberi warna kulit gilas (mill scale) biru-kelabu
+      dari foto AI. Kulit gilas asli lebih gelap dan lebih licin; ini pendekatan visual.
+    - Pustaka rel kondisi memuat salinan byte-per-byte FBX rel MeshLibrary (rel, wingrail, checkrail, lidah,
+      stretcher) dengan atlas rel kondisi bernama sama. Ubah geometri rel di MeshLibrary, lalu jalankan
+      tahap cond_libs agar salinannya ikut berubah.
+    - Strip LOD jauh tiap varian kondisi dibake sendiri (rel berkarat/baru ikut terlihat di strip).
+    - Bahan AI: nama tool AI dan syarat lisensinya belum dicatat (source/texture_sources/ASAL_BAHAN_AI.txt).
+      Lengkapi sebelum paket dibagikan.
 

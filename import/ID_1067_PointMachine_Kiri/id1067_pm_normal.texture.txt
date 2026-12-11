@@ -1,0 +1,4 @@
+Primary=id1067_pm_normal.png
+Tile=st
+NormalMapHint=normalmap
+UsageHint=normal

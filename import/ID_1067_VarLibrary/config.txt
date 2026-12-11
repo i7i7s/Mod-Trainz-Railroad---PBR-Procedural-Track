@@ -1,0 +1,284 @@
+kuid                                    <kuid2:821653:252525233:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Variant Library"
+kind                                    "mesh"
+trainz-build                            4.6
+category-class                          "HM"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+mesh-table-lod-transition-distances     0,0,0
+description                             "Pustaka mesh ballast varian (warna Baru/Standar/Lama, profil normal/tinggi/tertimbun, varian kondisi tanah/lumpur/rumput/rel berkarat/rel baru) untuk ID Track 1067 Concrete PBR. Tidak tampil di Surveyor."
+
+mesh-table
+{
+  id1067v_baru_normal_lod0
+  {
+    mesh                                "id1067v_baru_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_baru_normal_lod1
+  {
+    mesh                                "id1067v_baru_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_baru_normal_lod2
+  {
+    mesh                                "id1067v_baru_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_baru_tertimbun_lod0
+  {
+    mesh                                "id1067v_baru_tertimbun_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_baru_tertimbun_lod1
+  {
+    mesh                                "id1067v_baru_tertimbun_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_baru_tertimbun_lod2
+  {
+    mesh                                "id1067v_baru_tertimbun_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_baru_tinggi_lod0
+  {
+    mesh                                "id1067v_baru_tinggi_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_baru_tinggi_lod1
+  {
+    mesh                                "id1067v_baru_tinggi_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_baru_tinggi_lod2
+  {
+    mesh                                "id1067v_baru_tinggi_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_kotor_normal_lod0
+  {
+    mesh                                "id1067v_kotor_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_kotor_normal_lod1
+  {
+    mesh                                "id1067v_kotor_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_kotor_normal_lod2
+  {
+    mesh                                "id1067v_kotor_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_lama_normal_lod0
+  {
+    mesh                                "id1067v_lama_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_lama_normal_lod1
+  {
+    mesh                                "id1067v_lama_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_lama_normal_lod2
+  {
+    mesh                                "id1067v_lama_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_lama_tertimbun_lod0
+  {
+    mesh                                "id1067v_lama_tertimbun_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_lama_tertimbun_lod1
+  {
+    mesh                                "id1067v_lama_tertimbun_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_lama_tertimbun_lod2
+  {
+    mesh                                "id1067v_lama_tertimbun_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_lama_tinggi_lod0
+  {
+    mesh                                "id1067v_lama_tinggi_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_lama_tinggi_lod1
+  {
+    mesh                                "id1067v_lama_tinggi_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_lama_tinggi_lod2
+  {
+    mesh                                "id1067v_lama_tinggi_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_lumpur_normal_lod0
+  {
+    mesh                                "id1067v_lumpur_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_lumpur_normal_lod1
+  {
+    mesh                                "id1067v_lumpur_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_lumpur_normal_lod2
+  {
+    mesh                                "id1067v_lumpur_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_relbaru_normal_lod0
+  {
+    mesh                                "id1067v_relbaru_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_relbaru_normal_lod1
+  {
+    mesh                                "id1067v_relbaru_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_relbaru_normal_lod2
+  {
+    mesh                                "id1067v_relbaru_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_relkarat_normal_lod0
+  {
+    mesh                                "id1067v_relkarat_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_relkarat_normal_lod1
+  {
+    mesh                                "id1067v_relkarat_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_relkarat_normal_lod2
+  {
+    mesh                                "id1067v_relkarat_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_rumput_normal_lod0
+  {
+    mesh                                "id1067v_rumput_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_rumput_normal_lod1
+  {
+    mesh                                "id1067v_rumput_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_rumput_normal_lod2
+  {
+    mesh                                "id1067v_rumput_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_standar_tertimbun_lod0
+  {
+    mesh                                "id1067v_standar_tertimbun_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_standar_tertimbun_lod1
+  {
+    mesh                                "id1067v_standar_tertimbun_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_standar_tertimbun_lod2
+  {
+    mesh                                "id1067v_standar_tertimbun_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_standar_tinggi_lod0
+  {
+    mesh                                "id1067v_standar_tinggi_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_standar_tinggi_lod1
+  {
+    mesh                                "id1067v_standar_tinggi_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_standar_tinggi_lod2
+  {
+    mesh                                "id1067v_standar_tinggi_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067v_tanah_normal_lod0
+  {
+    mesh                                "id1067v_tanah_normal_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067v_tanah_normal_lod1
+  {
+    mesh                                "id1067v_tanah_normal_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067v_tanah_normal_lod2
+  {
+    mesh                                "id1067v_tanah_normal_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+kuid-table
+{
+}

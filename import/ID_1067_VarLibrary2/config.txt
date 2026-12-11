@@ -1,0 +1,146 @@
+kuid                                    <kuid2:821653:252525244:1>
+username                                "i7i7i7i7 - ID Track 1067 Concrete PBR - Variant Library 2"
+kind                                    "mesh"
+trainz-build                            4.6
+category-class                          "HM"
+category-region                         "ID"
+category-era                            "1980s;1990s;2000s;2010s;2020s"
+mesh-table-lod-transition-distances     0,0,0
+description                             "Pustaka mesh varian 2 (bantalan beton kotor, bantalan kayu + pelat landas, track tanpa ballast) untuk ID Track 1067 Concrete PBR. Tidak tampil di Surveyor."
+
+mesh-table
+{
+  id1067k_sleeper_single
+  {
+    mesh                                "id1067k_sleeper_single.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067k_sleepers_lod0
+  {
+    mesh                                "id1067k_sleepers_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067k_sleepers_lod1
+  {
+    mesh                                "id1067k_sleepers_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067k_sleepers_lod2
+  {
+    mesh                                "id1067k_sleepers_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067n_none
+  {
+    mesh                                "id1067n_none.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_sleeper_single
+  {
+    mesh                                "id1067w_sleeper_single.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_sleepers_lod0
+  {
+    mesh                                "id1067w_sleepers_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_sleepers_lod1
+  {
+    mesh                                "id1067w_sleepers_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067w_sleepers_lod2
+  {
+    mesh                                "id1067w_sleepers_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067w_slidechair_left
+  {
+    mesh                                "id1067w_slidechair_left.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_slidechair_right
+  {
+    mesh                                "id1067w_slidechair_right.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_tieplate_single_left
+  {
+    mesh                                "id1067w_tieplate_single_left.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_tieplate_single_right
+  {
+    mesh                                "id1067w_tieplate_single_right.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_tieplates_left_lod0
+  {
+    mesh                                "id1067w_tieplates_left_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_tieplates_left_lod1
+  {
+    mesh                                "id1067w_tieplates_left_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067w_tieplates_left_lod2
+  {
+    mesh                                "id1067w_tieplates_left_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+  id1067w_tieplates_right_lod0
+  {
+    mesh                                "id1067w_tieplates_right_lod0.trainzmesh"
+    auto-create                         1
+    lod-level                           0
+  }
+  id1067w_tieplates_right_lod1
+  {
+    mesh                                "id1067w_tieplates_right_lod1.trainzmesh"
+    auto-create                         1
+    lod-level                           1
+  }
+  id1067w_tieplates_right_lod2
+  {
+    mesh                                "id1067w_tieplates_right_lod2.trainzmesh"
+    auto-create                         1
+    lod-level                           2
+  }
+}
+
+thumbnails
+{
+  default
+  {
+    width                               240
+    height                              180
+    image                               "thumbnail.jpg"
+  }
+}
+
+privileges
+{
+  permit-listing                      0
+}
+
+kuid-table
+{
+}
